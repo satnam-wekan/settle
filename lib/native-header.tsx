@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Shared native stack header styling for pushed screens.
  */
@@ -15,6 +17,7 @@ import { getPlatformChrome } from '@/lib/platform-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function getNativeStackScreenOptions(isDark: boolean): NativeStackNavigationOptions {
+posthog.capture('fn_getnativestackscreenoptions')
   const chrome = getPlatformChrome(isDark);
 
   return {
@@ -46,6 +49,7 @@ export function HeaderIconButton({
   disabled?: boolean;
   color?: string;
 }) {
+posthog.capture('fn_headericonbutton')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const tint = color ?? (isDark ? colors.text.dark.primary : colors.text.light.primary);
@@ -73,6 +77,7 @@ export function HeaderSaveButton({
   loading?: boolean;
   label?: string;
 }) {
+posthog.capture('fn_headersavebutton')
   return (
     <Pressable
       onPress={onPress}
@@ -117,12 +122,14 @@ export function NativeScreenHeader({
   headerBackVisible?: boolean;
   headerShown?: boolean;
 }) {
+posthog.capture('fn_nativescreenheader')
   const navigation = useNavigation();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const baseOptions = useMemo(() => getNativeStackScreenOptions(isDark), [isDark]);
 
   useLayoutEffect(() => {
+posthog.capture('fn_native_header_l125')
     navigation.setOptions({
       ...baseOptions,
       title,

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Single Expense Group Hook
  *
@@ -22,6 +24,7 @@ import type {
 } from '@/types';
 
 async function fetchExpenseGroupData(expenseGroupId: string): Promise<ExpenseGroupWithLines> {
+posthog.capture('fn_fetchexpensegroupdata')
   const { data: groupData, error: groupError } = await supabase
     .from('expense_groups')
     .select(`
@@ -83,6 +86,7 @@ async function fetchExpenseGroupData(expenseGroupId: string): Promise<ExpenseGro
     if (splitsError) throw splitsError;
 
     (splitsData || []).forEach((s) => {
+posthog.capture('fn_use_expense_group_l85')
       const row = s as {
         expense_id: string;
         user_id: string;
@@ -137,6 +141,7 @@ export interface UseExpenseGroupResult {
 }
 
 export function useExpenseGroup(expenseGroupId: string | undefined): UseExpenseGroupResult {
+posthog.capture('fn_useexpensegroup')
   const { user } = useAuth();
   const { isOnline } = useSync();
   const queryClient = useQueryClient();
@@ -159,6 +164,7 @@ export function useExpenseGroup(expenseGroupId: string | undefined): UseExpenseG
 
   const deleteMutation = useMutation({
     mutationFn: async (groupId: string | undefined) => {
+posthog.capture('fn_mutationfn')
       if (!expenseGroupId) throw new Error('No expense group id');
       const { error: deleteError } = await supabase
         .from('expense_groups')
@@ -168,6 +174,7 @@ export function useExpenseGroup(expenseGroupId: string | undefined): UseExpenseG
       return groupId;
     },
     onSuccess: (groupId) => {
+posthog.capture('fn_onsuccess')
       queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroup(expenseGroupId!) });
       if (groupId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroupsList(groupId) });
@@ -178,6 +185,7 @@ export function useExpenseGroup(expenseGroupId: string | undefined): UseExpenseG
   });
 
   const deleteExpenseGroup = async (): Promise<boolean> => {
+posthog.capture('fn_deleteexpensegroup')
     if (!expenseGroupId) return false;
     const groupId = data?.group?.group_id;
     try {
@@ -189,6 +197,7 @@ export function useExpenseGroup(expenseGroupId: string | undefined): UseExpenseG
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

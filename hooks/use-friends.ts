@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Friends Hook
  * 
@@ -14,6 +16,7 @@ import type { CurrencyCode, Friend, UserSummary } from '@/types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 async function fetchFriends(userId: string): Promise<Friend[]> {
+posthog.capture('fn_fetchfriends')
   // Get all groups user is member of
   const { data: memberData } = await supabase
     .from('group_members')
@@ -38,6 +41,7 @@ async function fetchFriends(userId: string): Promise<Friend[]> {
   // Create a map of group types for later use
   const groupTypeMap = new Map<string, string>();
   activeGroups?.forEach((g) => {
+posthog.capture('fn_use_friends_l40')
     groupTypeMap.set(g.id, g.type || 'group');
   });
 
@@ -63,6 +67,7 @@ async function fetchFriends(userId: string): Promise<Friend[]> {
   // Unique users
   const userMap = new Map<string, { user: UserSummary; groupIds: string[] }>();
   otherMembers.forEach((m) => {
+posthog.capture('fn_use_friends_l65')
     const existing = userMap.get(m.user_id);
     if (existing) {
       existing.groupIds.push(m.group_id);
@@ -133,6 +138,7 @@ interface UseFriendsResult {
 }
 
 export function useFriends(): UseFriendsResult {
+posthog.capture('fn_usefriends')
   const { user } = useAuth();
   const { isOnline } = useSync();
   const queryClient = useQueryClient();
@@ -140,6 +146,7 @@ export function useFriends(): UseFriendsResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.friends,
     queryFn: async () => {
+posthog.capture('fn_queryfn')
       // Return cached data when offline
       if (!isOnline) {
         return cache.getFriends<Friend>();
@@ -164,6 +171,7 @@ export function useFriends(): UseFriendsResult {
   });
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

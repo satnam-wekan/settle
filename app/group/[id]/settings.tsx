@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Group Settings Screen
  * 
@@ -46,6 +48,7 @@ import { formatPhoneNumber } from '@/lib/utils';
 import type { EnrichedContact } from '@/hooks/use-enriched-contacts';
 
 export default function GroupSettingsScreen() {
+posthog.capture('fn_groupsettingsscreen')
     const { id } = useLocalSearchParams<{ id: string }>();
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
@@ -86,6 +89,7 @@ export default function GroupSettingsScreen() {
 
     // Auto-close contact picker sheet when going offline
     useEffect(() => {
+posthog.capture('fn_settings_l88')
         if (!isOnline && bottomSheetRef.current) {
             bottomSheetRef.current.close();
             setSelectedContacts([]); // Clear selection
@@ -93,11 +97,13 @@ export default function GroupSettingsScreen() {
     }, [isOnline]);
 
     const handleEditNamePress = () => {
+posthog.capture('fn_handleeditnamepress')
         setNameValue(group?.name || '');
         setEditingName(true);
     };
 
     const handleSaveName = async () => {
+posthog.capture('fn_handlesavename')
         const trimmed = nameValue.trim();
         if (!trimmed || trimmed === group?.name) {
             setEditingName(false);
@@ -119,9 +125,11 @@ export default function GroupSettingsScreen() {
     };
 
     const handleGroupPhotoPress = () => {
+posthog.capture('fn_handlegroupphotopress')
         const hasImage = !!group?.image_url;
 
         const pickAndUpload = async (uri: string) => {
+posthog.capture('fn_pickandupload')
             setIsUploadingImage(true);
             try {
                 const result = await uploadGroupImage(uri, id!);
@@ -138,16 +146,19 @@ export default function GroupSettingsScreen() {
         };
 
         const handleTakePhoto = async () => {
+posthog.capture('fn_handletakephoto')
             const uri = await pickImageFromCamera();
             if (uri) pickAndUpload(uri);
         };
 
         const handleChooseFromLibrary = async () => {
+posthog.capture('fn_handlechoosefromlibrary')
             const uri = await pickImageFromLibrary();
             if (uri) pickAndUpload(uri);
         };
 
         const handleRemovePhoto = async () => {
+posthog.capture('fn_handleremovephoto')
             setIsUploadingImage(true);
             const success = await updateGroup({ image_url: null });
             setIsUploadingImage(false);
@@ -165,6 +176,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleAddMemberPress = () => {
+posthog.capture('fn_handleaddmemberpress')
         if (!isOnline) {
             hapticWarning();
             showOfflineAlert('Adding members requires an internet connection.');
@@ -174,7 +186,9 @@ export default function GroupSettingsScreen() {
     };
 
     const handleSelectContact = (contact: EnrichedContact) => {
+posthog.capture('fn_handleselectcontact')
         setSelectedContacts(prev => {
+posthog.capture('fn_settings_l177')
             const isSelected = prev.some(c => c.id === contact.id);
             if (isSelected) {
                 return prev.filter(c => c.id !== contact.id);
@@ -185,6 +199,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleAddMembers = async () => {
+posthog.capture('fn_handleaddmembers')
         // Block if offline
         if (!isOnline) {
             hapticWarning();
@@ -237,6 +252,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleRemoveMember = (memberId: string, memberName: string) => {
+posthog.capture('fn_handleremovemember')
         // Pre-check: fast exit before showing the confirmation dialog
         if (!isOnline) {
             hapticWarning();
@@ -249,6 +265,7 @@ export default function GroupSettingsScreen() {
             confirmLabel: 'Remove',
             destructive: true,
             onConfirm: async () => {
+posthog.capture('fn_onconfirm')
                 if (!isOnline) {
                     hapticWarning();
                     showOfflineAlert('Removing members requires an internet connection.');
@@ -265,6 +282,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleLeaveGroup = () => {
+posthog.capture('fn_handleleavegroup')
         // Pre-check: fast exit before showing the confirmation dialog
         if (!isOnline) {
             hapticWarning();
@@ -277,6 +295,7 @@ export default function GroupSettingsScreen() {
             confirmLabel: 'Leave',
             destructive: true,
             onConfirm: async () => {
+posthog.capture('fn_onconfirm_l279')
                 if (!isOnline) {
                     hapticWarning();
                     showOfflineAlert('Leaving groups requires an internet connection.');
@@ -296,6 +315,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleMarkPhaseDone = () => {
+posthog.capture('fn_handlemarkphasedone')
         if (!isOnline) {
             hapticWarning();
             showOfflineAlert('Archiving requires an internet connection.');
@@ -307,6 +327,7 @@ export default function GroupSettingsScreen() {
                 'Current expenses will be archived. The contributions and balance spectrum will reset for the next phase. You can still view older expenses anytime.',
             confirmLabel: 'Archive',
             onConfirm: async () => {
+posthog.capture('fn_onconfirm_l309')
                 setIsSubmitting(true);
                 const ok = await addCheckpoint();
                 setIsSubmitting(false);
@@ -321,6 +342,7 @@ export default function GroupSettingsScreen() {
     };
 
     const handleDeleteGroup = () => {
+posthog.capture('fn_handledeletegroup')
         // Pre-check: fast exit before showing the confirmation dialog
         if (!isOnline) {
             hapticWarning();
@@ -334,6 +356,7 @@ export default function GroupSettingsScreen() {
             confirmLabel: 'Delete',
             destructive: true,
             onConfirm: async () => {
+posthog.capture('fn_onconfirm_l336')
                 if (!isOnline) {
                     hapticWarning();
                     showOfflineAlert('Deleting groups requires an internet connection.');
@@ -447,6 +470,7 @@ export default function GroupSettingsScreen() {
                         <Text style={[styles.sectionTitle, { color: textColor, marginTop: 24 }]}>Members</Text>
                         <View style={[styles.sectionCard, { backgroundColor: cardBg }]}>
                             {group?.members.map((member, index) => {
+posthog.capture('fn_settings_l449')
                                 const isMe = member.user_id === user?.id;
                                 const memberName = member.user.name || member.user.phone || 'Unknown';
                                 const isOwner = group.created_by === member.user_id;
