@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { syncManager } from '@/lib/sync-manager';
 import type { Session, User } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import posthog from 'posthog-react-native'
 
 /**
  * Convert phone number to a unique email for Supabase Auth
@@ -11,6 +12,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
  * Example: +919876543210 -> 919876543210@settle.phone
  */
 function phoneToEmail(phone: string): string {
+posthog.capture('fn_phonetoemail')
   const digits = phone.replace(/\D/g, '');
   return `${digits}@settle.phone`;
 }
@@ -32,13 +34,16 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+posthog.capture('fn_authprovider')
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+posthog.capture('fn_auth_context_l39')
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
+posthog.capture('fn_auth_context_l41')
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
@@ -54,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+posthog.capture('fn_auth_context_l56')
       setSession(session);
       setUser(session?.user ?? null);
     });
@@ -62,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (phone: string, password: string) => {
+posthog.capture('fn_signin')
     // Track sign in attempt (only log phone prefix for privacy)
     Analytics.track(AUTH_EVENTS.SIGN_IN_STARTED, { 
       phone_prefix: phone.slice(0, 4) + '***' 
@@ -113,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+posthog.capture('fn_signout')
     // Track sign out event
     Analytics.track(AUTH_EVENTS.SIGN_OUT);
     
@@ -138,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
+posthog.capture('fn_useauth')
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Forgot Password Screen - Step 1
  * 
@@ -31,6 +33,7 @@ import { Analytics } from '@/lib/analytics';
 import { AUTH_EVENTS } from '@/lib/analytics-events';
 
 export default function ForgotPasswordScreen() {
+posthog.capture('fn_forgotpasswordscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 
@@ -45,11 +48,13 @@ export default function ForgotPasswordScreen() {
 
   // Track screen view
   useEffect(() => {
+posthog.capture('fn_forgot_password_l47')
     Analytics.trackScreen('forgot_password');
     Analytics.track(AUTH_EVENTS.FORGOT_PASSWORD_STARTED);
   }, []);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     if (!phone.trim()) {
       setError('Phone number is required');
       return false;
@@ -62,6 +67,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const handleGetOtp = async () => {
+posthog.capture('fn_handlegetotp')
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -100,6 +106,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
@@ -197,6 +204,7 @@ export default function ForgotPasswordScreen() {
                     placeholder="98765 43210"
                     value={phone}
                     onChangeText={(text) => {
+posthog.capture('fn_forgot_password_l199')
                       setPhone(text);
                       setError('');
                     }}

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Balance Spectrum Bar
  *
@@ -28,10 +30,12 @@ import type { GroupMemberBalance } from '@/types';
 
 /** Correct CSS HSL→hex (uses k−3 / 9−k formula, not k / 4−k). */
 function hslToHex(h: number, s: number, l: number): string {
+posthog.capture('fn_hsltohex')
   s /= 100;
   l /= 100;
   const a = s * Math.min(l, 1 - l);
   const f = (n: number) => {
+posthog.capture('fn_f')
     const k = (n + h / 30) % 12;
     return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
   };
@@ -61,6 +65,7 @@ const TOOLTIP_W = 178;
 
 /** Visual width of N tightly-stacked avatars. */
 function clusterVisualWidth(count: number): number {
+posthog.capture('fn_clustervisualwidth')
   return AVATAR_SIZE + Math.max(0, count - 1) * (AVATAR_SIZE - OVERLAP);
 }
 
@@ -72,6 +77,7 @@ interface Cluster { members: GroupMemberBalance[]; centerX: number; }
 // ─── Computation ─────────────────────────────────────────────────────────────
 
 function computePositions(balances: GroupMemberBalance[], trackWidth: number): Positioned[] {
+posthog.capture('fn_computepositions')
   const maxAbs = Math.max(...balances.map(b => Math.abs(b.net_balance)));
   const padding = AVATAR_SIZE / 2 + 2;
   const usable = trackWidth - padding * 2;
@@ -83,6 +89,7 @@ function computePositions(balances: GroupMemberBalance[], trackWidth: number): P
 
 /** Median x of a sorted group — middle item for odd counts, avg of two middle for even. */
 function medianX(group: Positioned[]): number {
+posthog.capture('fn_medianx')
   const mid = Math.floor(group.length / 2);
   return group.length % 2 === 1
     ? group[mid].x
@@ -90,6 +97,7 @@ function medianX(group: Positioned[]): number {
 }
 
 function buildClusters(positioned: Positioned[]): Cluster[] {
+posthog.capture('fn_buildclusters')
   const sorted = [...positioned].sort((a, b) => a.x - b.x);
   const clusters: Cluster[] = [];
   let group: Positioned[] = [sorted[0]];
@@ -118,6 +126,7 @@ interface BalanceSpectrumBarProps {
 }
 
 export function BalanceSpectrumBar({ balances, currentUserId, isDark }: BalanceSpectrumBarProps) {
+posthog.capture('fn_balancespectrumbar')
   const cardBg      = isDark ? colors.gray[800] : colors.white;
   const textColor   = isDark ? colors.text.dark.primary   : colors.text.light.primary;
   const subColor    = isDark ? colors.text.dark.secondary : colors.text.light.secondary;
@@ -129,15 +138,18 @@ export function BalanceSpectrumBar({ balances, currentUserId, isDark }: BalanceS
   const [activeCluster, setActiveCluster] = useState<Cluster | null>(null);
 
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
+posthog.capture('fn_balance_spectrum_bar_l131')
     setTrackWidth(e.nativeEvent.layout.width);
   }, []);
 
   const clusters = useMemo<Cluster[]>(() => {
+posthog.capture('fn_balance_spectrum_bar_l135')
     if (!trackWidth || balances.length === 0) return [];
     return buildClusters(computePositions(balances, trackWidth));
   }, [balances, trackWidth]);
 
   const handleClusterPress = useCallback((cluster: Cluster) => {
+posthog.capture('fn_balance_spectrum_bar_l140')
     setActiveCluster(prev => prev?.centerX === cluster.centerX ? null : cluster);
   }, []);
 
@@ -190,6 +202,7 @@ export function BalanceSpectrumBar({ balances, currentUserId, isDark }: BalanceS
 
           {/* Avatar clusters */}
           {trackWidth > 0 && clusters.map((cluster, i) => {
+posthog.capture('fn_balance_spectrum_bar_l192')
             const displayMembers = cluster.members.slice(0, 3);
             const extra = cluster.members.length - displayMembers.length;
             const w = clusterVisualWidth(displayMembers.length);
@@ -258,6 +271,7 @@ export function BalanceSpectrumBar({ balances, currentUserId, isDark }: BalanceS
               }]}
             >
               {activeCluster.members.map(member => {
+posthog.capture('fn_balance_spectrum_bar_l260')
                 const isDebt = member.net_balance < 0;
                 const amountColor = isDebt ? colors.error : colors.success;
                 const name = member.user.id === currentUserId

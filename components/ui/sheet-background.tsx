@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Platform-native background for @gorhom/bottom-sheet.
  */
@@ -8,6 +10,7 @@ import { FrostedSurface } from '@/components/ui/frosted-surface';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function SheetBackground({ style, pointerEvents }: BottomSheetBackgroundProps) {
+posthog.capture('fn_sheetbackground')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * useEnrichedContacts
  *
@@ -50,6 +52,7 @@ export interface UseEnrichedContactsResult {
  * Exported so callers (add-expense, settings) can stop duplicating this logic.
  */
 export function normalizePhone(phone: string): string {
+posthog.capture('fn_normalizephone')
   const clean = phone.replace(/[\s-]/g, '');
   if (clean.startsWith('+')) return clean;
   if (clean.startsWith('91') && clean.length > 10) return `+${clean}`;
@@ -64,6 +67,7 @@ async function fetchAndEnrichContacts(): Promise<{
   userPhoneMap: Map<string, { id: string; avatarUrl: string | null }>;
   hasPermission: boolean;
 }> {
+posthog.capture('fn_fetchandenrichcontacts')
   const { status } = await Contacts.requestPermissionsAsync();
   if (status !== 'granted') {
     return { flatContacts: [], userPhoneMap: new Map(), hasPermission: false };
@@ -76,8 +80,10 @@ async function fetchAndEnrichContacts(): Promise<{
   // Flatten: one entry per phone number (same id scheme as ContactPickerSheet)
   const flatContacts: ContactEntry[] = [];
   data.forEach((contact) => {
+posthog.capture('fn_use_enriched_contacts_l78')
     if (contact.phoneNumbers && contact.phoneNumbers.length > 0) {
       contact.phoneNumbers.forEach((phoneNumber, index) => {
+posthog.capture('fn_use_enriched_contacts_l80')
         if (phoneNumber.number) {
           flatContacts.push({
             id: `${contact.id}_${index}`,
@@ -103,6 +109,7 @@ async function fetchAndEnrichContacts(): Promise<{
       .in('phone', normalizedPhones);
 
     existingUsers?.forEach(u => {
+posthog.capture('fn_use_enriched_contacts_l105')
       userPhoneMap.set(u.phone, { id: u.id, avatarUrl: u.avatar_url });
     });
   }
@@ -115,6 +122,7 @@ async function fetchGroupsAndDirectIds(userId: string): Promise<{
   groupResults: SearchResultGroup[];
   directGroupUserIds: Set<string>;
 }> {
+posthog.capture('fn_fetchgroupsanddirectids')
   const { data: memberData } = await supabase
     .from('group_members')
     .select('group_id')
@@ -145,6 +153,7 @@ async function fetchGroupsAndDirectIds(userId: string): Promise<{
   // Member counts for the subtitle ("4 members")
   const memberCounts: Record<string, number> = {};
   membersResult.data?.forEach(m => {
+posthog.capture('fn_use_enriched_contacts_l147')
     memberCounts[m.group_id] = (memberCounts[m.group_id] || 0) + 1;
   });
 
@@ -175,6 +184,7 @@ async function fetchGroupsAndDirectIds(userId: string): Promise<{
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useEnrichedContacts(): UseEnrichedContactsResult {
+posthog.capture('fn_useenrichedcontacts')
   const { user } = useAuth();
 
   const [contacts, setContacts] = useState<EnrichedContact[]>([]);
@@ -183,6 +193,7 @@ export function useEnrichedContacts(): UseEnrichedContactsResult {
   const [hasContactPermission, setHasContactPermission] = useState<boolean | null>(null);
 
   const loadInitialData = useCallback(async () => {
+posthog.capture('fn_use_enriched_contacts_l185')
     setIsLoading(true);
     try {
       // Run contact enrichment and group fetching in parallel
@@ -202,6 +213,7 @@ export function useEnrichedContacts(): UseEnrichedContactsResult {
 
         // Combine flat contacts + enrichment data in one pass
         const enriched: EnrichedContact[] = flatContacts.map(contact => {
+posthog.capture('fn_use_enriched_contacts_l204')
           const normalized = normalizePhone(contact.phone);
           const appUser = userPhoneMap.get(normalized);
           return {

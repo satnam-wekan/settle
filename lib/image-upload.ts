@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Image Upload Utilities
  * 
@@ -21,6 +23,7 @@ interface UploadResult {
  * Request camera permissions
  */
 export async function requestCameraPermission(): Promise<boolean> {
+posthog.capture('fn_requestcamerapermission')
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
   if (status !== 'granted') {
     showPlatformAlert('Permission Required', 'Please allow camera access to take photos.');
@@ -33,6 +36,7 @@ export async function requestCameraPermission(): Promise<boolean> {
  * Request media library permissions
  */
 export async function requestMediaLibraryPermission(): Promise<boolean> {
+posthog.capture('fn_requestmedialibrarypermission')
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (status !== 'granted') {
     showPlatformAlert('Permission Required', 'Please allow photo library access to choose photos.');
@@ -45,6 +49,7 @@ export async function requestMediaLibraryPermission(): Promise<boolean> {
  * Pick image from camera
  */
 export async function pickImageFromCamera(): Promise<string | null> {
+posthog.capture('fn_pickimagefromcamera')
   const hasPermission = await requestCameraPermission();
   if (!hasPermission) return null;
 
@@ -66,6 +71,7 @@ export async function pickImageFromCamera(): Promise<string | null> {
  * Pick image from library
  */
 export async function pickImageFromLibrary(): Promise<string | null> {
+posthog.capture('fn_pickimagefromlibrary')
   const hasPermission = await requestMediaLibraryPermission();
   if (!hasPermission) return null;
 
@@ -87,6 +93,7 @@ export async function pickImageFromLibrary(): Promise<string | null> {
  * Generate a unique filename for upload
  */
 function generateFilename(extension: string = 'jpg'): string {
+posthog.capture('fn_generatefilename')
   return `${Date.now()}_${Math.random().toString(36).substring(7)}.${extension}`;
 }
 
@@ -94,6 +101,7 @@ function generateFilename(extension: string = 'jpg'): string {
  * Get file extension from URI or default to jpg
  */
 function getFileExtension(uri: string): string {
+posthog.capture('fn_getfileextension')
   const match = uri.match(/\.(\w+)$/);
   return match ? match[1].toLowerCase() : 'jpg';
 }
@@ -107,6 +115,7 @@ export async function uploadImage(
   folder: string, // userId for avatars, groupId for group-images
   retries: number = 2
 ): Promise<UploadResult> {
+posthog.capture('fn_uploadimage')
   let lastError: string | null = null;
   
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -184,6 +193,7 @@ export async function deleteImage(
   bucket: ImageBucket,
   path: string
 ): Promise<boolean> {
+posthog.capture('fn_deleteimage')
   try {
     const { error } = await supabase.storage
       .from(bucket)
@@ -205,6 +215,7 @@ export async function deleteImage(
  * Extract path from a public URL for deletion
  */
 export function getPathFromUrl(url: string, bucket: ImageBucket): string | null {
+posthog.capture('fn_getpathfromurl')
   try {
     // URL format: https://xxx.supabase.co/storage/v1/object/public/bucket/path
     const match = url.match(new RegExp(`${bucket}/(.+)$`));
@@ -221,6 +232,7 @@ export async function uploadAvatar(
   uri: string,
   userId: string
 ): Promise<UploadResult> {
+posthog.capture('fn_uploadavatar')
   return uploadImage(uri, 'avatars', userId);
 }
 
@@ -231,5 +243,6 @@ export async function uploadGroupImage(
   uri: string,
   groupId: string
 ): Promise<UploadResult> {
+posthog.capture('fn_uploadgroupimage')
   return uploadImage(uri, 'group-images', groupId);
 }

@@ -22,6 +22,7 @@ export const posthogHost = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://us.i
  * Set EXPO_PUBLIC_ANALYTICS_ENABLED=false in .env during local development.
  */
 export function isAnalyticsEnabled(): boolean {
+posthog.capture('fn_isanalyticsenabled')
   const flag = process.env.EXPO_PUBLIC_ANALYTICS_ENABLED;
   if (flag === 'false' || flag === '0') return false;
   return Boolean(posthogApiKey);
@@ -35,6 +36,7 @@ let posthogClient: PostHog | null = null;
  * Call this from a component that has access to usePostHog hook
  */
 export function setPostHogClient(client: PostHog | null): void {
+posthog.capture('fn_setposthogclient')
   if (!isAnalyticsEnabled()) {
     posthogClient = null;
     return;
@@ -49,6 +51,7 @@ export function setPostHogClient(client: PostHog | null): void {
  * Track an event with optional properties
  */
 export function track(eventName: string, properties?: Record<string, unknown>): void {
+posthog.capture('fn_track')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   // Enrich with common properties
@@ -80,6 +83,7 @@ export function identify(
     [key: string]: unknown;
   }
 ): void {
+posthog.capture('fn_identify')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   posthogClient.identify(userId, properties);
@@ -93,6 +97,7 @@ export function identify(
  * Set or update user properties without changing identity
  */
 export function setUserProperties(properties: Record<string, unknown>): void {
+posthog.capture('fn_setuserproperties')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   posthogClient.capture('$set', {
@@ -109,6 +114,7 @@ export function setUserProperties(properties: Record<string, unknown>): void {
  * Useful for properties like first_seen_at, signup_source, etc.
  */
 export function setUserPropertiesOnce(properties: Record<string, unknown>): void {
+posthog.capture('fn_setuserpropertiesonce')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   posthogClient.capture('$set', {
@@ -125,6 +131,7 @@ export function setUserPropertiesOnce(properties: Record<string, unknown>): void
  * Unlinks future events from the current user
  */
 export function reset(): void {
+posthog.capture('fn_reset')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   posthogClient.reset();
@@ -139,6 +146,7 @@ export function reset(): void {
  * Convenience wrapper for screen navigation tracking
  */
 export function trackScreen(screenName: string, properties?: Record<string, unknown>): void {
+posthog.capture('fn_trackscreen')
   track('screen_viewed', {
     screen_name: screenName,
     ...properties,
@@ -149,6 +157,7 @@ export function trackScreen(screenName: string, properties?: Record<string, unkn
  * Check if a feature flag is enabled for the current user
  */
 export async function isFeatureEnabled(flagKey: string): Promise<boolean> {
+posthog.capture('fn_isfeatureenabled')
   if (!isAnalyticsEnabled() || !posthogClient) return false;
 
   try {
@@ -163,6 +172,7 @@ export async function isFeatureEnabled(flagKey: string): Promise<boolean> {
  * Get the payload of a feature flag
  */
 export async function getFeatureFlagPayload(flagKey: string): Promise<unknown> {
+posthog.capture('fn_getfeatureflagpayload')
   if (!isAnalyticsEnabled() || !posthogClient) return null;
 
   try {
@@ -177,6 +187,7 @@ export async function getFeatureFlagPayload(flagKey: string): Promise<unknown> {
  * Call after user identification or when flags might have changed
  */
 export async function reloadFeatureFlags(): Promise<void> {
+posthog.capture('fn_reloadfeatureflags')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   try {
@@ -194,6 +205,7 @@ export async function reloadFeatureFlags(): Promise<void> {
  * Useful before app backgrounding or on critical events
  */
 export async function flush(): Promise<void> {
+posthog.capture('fn_flush')
   if (!isAnalyticsEnabled() || !posthogClient) return;
 
   try {
@@ -211,6 +223,7 @@ export async function flush(): Promise<void> {
  * Use sparingly - prefer the utility functions above
  */
 export function getPostHogClient(): PostHog | null {
+posthog.capture('fn_getposthogclient')
   return posthogClient;
 }
 
