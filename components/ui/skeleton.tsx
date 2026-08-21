@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Skeleton Loading Components
  *
@@ -45,6 +47,7 @@ export function Skeleton({
   circle = false,
   style,
 }: SkeletonProps) {
+posthog.capture('fn_skeleton')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 
@@ -57,6 +60,7 @@ export function Skeleton({
 
   const progress = useSharedValue(0);
   useEffect(() => {
+posthog.capture('fn_skeleton_l59')
     progress.value = withRepeat(
       withTiming(1, { duration: 1100, easing: Easing.linear }),
       -1,
@@ -96,6 +100,7 @@ export function Skeleton({
  * Skeleton for a group/friend card in list
  */
 export function SkeletonCard() {
+posthog.capture('fn_skeletoncard')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const cardBg = isDark ? colors.gray[800] : colors.white;
@@ -126,6 +131,7 @@ export function SkeletonCard() {
  * Skeleton for activity/expense item
  */
 export function SkeletonActivityItem() {
+posthog.capture('fn_skeletonactivityitem')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const cardBg = isDark ? colors.gray[800] : colors.white;
@@ -154,6 +160,7 @@ export function SkeletonActivityItem() {
  * Skeleton for balance summary card
  */
 export function SkeletonBalanceCard() {
+posthog.capture('fn_skeletonbalancecard')
   return (
     <View style={styles.balanceCard}>
       <Skeleton width={100} height={12} borderRadius={4} />
@@ -187,6 +194,7 @@ export function SkeletonBalanceCard() {
  * Skeleton list - renders multiple skeleton cards
  */
 export function SkeletonList({ count = 5 }: { count?: number }) {
+posthog.capture('fn_skeletonlist')
   return (
     <View style={styles.list}>
       {Array.from({ length: count }).map((_, i) => (
@@ -202,6 +210,7 @@ export function SkeletonList({ count = 5 }: { count?: number }) {
  * Skeleton for a contact/people list row (avatar + name + phone)
  */
 export function SkeletonContactList({ count = 7 }: { count?: number }) {
+posthog.capture('fn_skeletoncontactlist')
   return (
     <View>
       {Array.from({ length: count }).map((_, i) => (
@@ -222,6 +231,7 @@ export function SkeletonContactList({ count = 7 }: { count?: number }) {
  * Skeleton for activity list
  */
 export function SkeletonActivityList({ count = 4 }: { count?: number }) {
+posthog.capture('fn_skeletonactivitylist')
   return (
     <View style={styles.list}>
       {Array.from({ length: count }).map((_, i) => (

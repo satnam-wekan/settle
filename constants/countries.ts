@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Country data for phone number input
  */
@@ -67,10 +69,12 @@ export const DEFAULT_COUNTRY = countries[0];
 
 // Get country by code
 export function getCountryByCode(code: string): Country | undefined {
+posthog.capture('fn_getcountrybycode')
   return countries.find((c) => c.code === code);
 }
 
 // Get country by dial code
 export function getCountryByDialCode(dialCode: string): Country | undefined {
+posthog.capture('fn_getcountrybydialcode')
   return countries.find((c) => c.dialCode === dialCode);
 }

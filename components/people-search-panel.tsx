@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Full-screen people/group search list — used on the Add tab.
  * Shares tiering and row UI with PeopleSearchSheet.
@@ -41,6 +43,7 @@ type ListItem =
   | OutstandingGroupListItem;
 
 function friendToEnrichedContact(friend: Friend): EnrichedContact {
+posthog.capture('fn_friendtoenrichedcontact')
   return {
     id: friend.user.id,
     name: friend.user.name,
@@ -52,6 +55,7 @@ function friendToEnrichedContact(friend: Friend): EnrichedContact {
 }
 
 function groupListItemToSearchGroup(group: GroupListItem): SearchResultGroup {
+posthog.capture('fn_grouplistitemtosearchgroup')
   return {
     type: 'group',
     id: group.id,
@@ -62,6 +66,7 @@ function groupListItemToSearchGroup(group: GroupListItem): SearchResultGroup {
 }
 
 function getBalanceLabel(balance: number): { text: string; color: string } {
+posthog.capture('fn_getbalancelabel')
   if (balance > 0) {
     return { text: `you get back ${formatCurrency(balance)}`, color: colors.success };
   }
@@ -87,6 +92,7 @@ export function PeopleSearchPanel({
   recordRecentTarget,
   listPaddingBottom = 24,
 }: PeopleSearchPanelProps) {
+posthog.capture('fn_peoplesearchpanel')
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
@@ -100,11 +106,13 @@ export function PeopleSearchPanel({
   const { recentTargets, outstandingTargets } = useRecentExpenseTargets({ enabled: true });
 
   useEffect(() => {
+posthog.capture('fn_people_search_panel_l102')
     loadInitialData();
   }, [loadInitialData]);
 
   const handleGroupPress = useCallback(
     (group: SearchResultGroup) => {
+posthog.capture('fn_people_search_panel_l107')
       recordRecentTarget?.({ type: 'group', id: group.id, name: group.name });
       onGroupSelect(group);
     },
@@ -113,6 +121,7 @@ export function PeopleSearchPanel({
 
   const handleContactPress = useCallback(
     (contact: EnrichedContact) => {
+posthog.capture('fn_people_search_panel_l115')
       onContactSelect(contact);
     },
     [onContactSelect]
@@ -120,6 +129,7 @@ export function PeopleSearchPanel({
 
   const handleRecentPress = useCallback(
     (target: RecentExpenseTarget) => {
+posthog.capture('fn_people_search_panel_l122')
       if (target.type === 'group') {
         const group = groups.find(item => item.id === target.id);
         if (group) {
@@ -155,6 +165,7 @@ export function PeopleSearchPanel({
   );
 
   const listItems = useMemo<ListItem[]>(() => {
+posthog.capture('fn_people_search_panel_l157')
     const q = searchQuery.trim().toLowerCase();
 
     if (!q) {
@@ -168,6 +179,7 @@ export function PeopleSearchPanel({
       if (outstandingTargets.length > 0) {
         items.push({ _type: 'sectionHeader', label: 'Outstanding' });
         outstandingTargets.forEach(target => {
+posthog.capture('fn_people_search_panel_l170')
           if (target.kind === 'friend') {
             items.push({ _type: 'outstandingFriend', data: target.friend });
           } else {
@@ -261,6 +273,7 @@ export function PeopleSearchPanel({
 
   const renderItem = useCallback(
     ({ item, index }: { item: ListItem; index: number }) => {
+posthog.capture('fn_people_search_panel_l263')
       if (item._type === 'sectionHeader') return renderSectionHeader(item.label);
 
       let row: ReactNode;
@@ -354,6 +367,7 @@ export function PeopleSearchPanel({
   );
 
   const keyExtractor = useCallback((item: ListItem, index: number) => {
+posthog.capture('fn_people_search_panel_l356')
     if (item._type === 'sectionHeader') return `header-${item.label}-${index}`;
     if (item._type === 'group') return `group-${item.data.id}`;
     if (item._type === 'outstandingFriend') return `outstanding-friend-${item.data.user.id}`;

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Sign In Screen
  * 
@@ -29,6 +31,7 @@ import { colors } from '@/constants/colors';
 import { DEFAULT_COUNTRY, type Country } from '@/constants/countries';
 
 export default function SignInScreen() {
+posthog.capture('fn_signinscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { signIn } = useAuth();
@@ -45,6 +48,7 @@ export default function SignInScreen() {
   const passwordRef = useRef<TextInput>(null);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     const newErrors: Record<string, string> = {};
 
     if (!phone.trim()) {
@@ -60,6 +64,7 @@ export default function SignInScreen() {
   };
 
   const handleSignIn = async () => {
+posthog.capture('fn_handlesignin')
     if (!validateForm()) return;
 
     setIsLoading(true);

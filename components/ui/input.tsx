@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Styled Text Input Component
  */
@@ -26,6 +28,7 @@ interface InputProps extends TextInputProps {
 
 export const Input = forwardRef<TextInput, InputProps>(
   ({ label, error, leftIcon, rightIcon, containerStyle, style, ...props }, ref) => {
+posthog.capture('fn_input_l28')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
     const [isFocused, setIsFocused] = useState(false);

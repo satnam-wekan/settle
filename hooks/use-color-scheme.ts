@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Custom useColorScheme hook
  * 
@@ -19,6 +21,7 @@ try {
 }
 
 export function useColorScheme(): 'light' | 'dark' {
+posthog.capture('fn_usecolorscheme')
   const systemTheme = useSystemColorScheme();
   
   // Try to use settings context if available

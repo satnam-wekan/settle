@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Profile Screen
  *
@@ -40,6 +42,7 @@ import {
 import { CURRENCIES } from '@/types/database';
 
 export default function ProfileScreen() {
+posthog.capture('fn_profilescreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const insets = useSafeAreaInsets();
@@ -66,12 +69,14 @@ export default function ProfileScreen() {
 
   // Initialize name from user data
   useEffect(() => {
+posthog.capture('fn_profile_l68')
     const userName = user?.name || authUser?.user_metadata?.name || '';
     setName(userName);
   }, [user, authUser]);
 
   // Exit edit mode when going offline
   useEffect(() => {
+posthog.capture('fn_profile_l74')
     if (!isOnline && isEditingName) {
       setIsEditingName(false);
       // Reset name to original
@@ -81,6 +86,7 @@ export default function ProfileScreen() {
   }, [isOnline, isEditingName, user, authUser]);
 
   const handleEditName = () => {
+posthog.capture('fn_handleeditname')
     if (!isOnline) {
       hapticWarning();
       showOfflineAlert('Editing your profile requires an internet connection.');
@@ -92,6 +98,7 @@ export default function ProfileScreen() {
   };
 
   const handleCancelNameEdit = () => {
+posthog.capture('fn_handlecancelnameedit')
     setIsEditingName(false);
     setError('');
     // Reset name to original
@@ -100,6 +107,7 @@ export default function ProfileScreen() {
   };
 
   const handleSaveName = async () => {
+posthog.capture('fn_handlesavename')
     if (!isOnline) {
       hapticWarning();
       showOfflineAlert('Updating your profile requires an internet connection.');
@@ -139,6 +147,7 @@ export default function ProfileScreen() {
   };
 
   const handlePhotoUpload = async (uri: string) => {
+posthog.capture('fn_handlephotoupload')
     if (!authUser) return;
     
     setIsUploadingPhoto(true);
@@ -169,6 +178,7 @@ export default function ProfileScreen() {
   };
 
   const handleTakePhoto = async () => {
+posthog.capture('fn_handletakephoto')
     // Double-check offline status (user might have gone offline while action sheet was open)
     if (!isOnline) {
       hapticWarning();
@@ -183,6 +193,7 @@ export default function ProfileScreen() {
   };
 
   const handleChooseFromLibrary = async () => {
+posthog.capture('fn_handlechoosefromlibrary')
     // Double-check offline status (user might have gone offline while action sheet was open)
     if (!isOnline) {
       hapticWarning();
@@ -197,6 +208,7 @@ export default function ProfileScreen() {
   };
 
   const handleRemovePhoto = async () => {
+posthog.capture('fn_handleremovephoto')
     if (!user?.avatar_url) return;
     
     if (!isOnline) {
@@ -234,6 +246,7 @@ export default function ProfileScreen() {
   };
 
   const guardOnlineForPhotoChange = () => {
+posthog.capture('fn_guardonlineforphotochange')
     if (!isOnline) {
       hapticWarning();
       showOfflineAlert('Changing your photo requires an internet connection.');
@@ -243,6 +256,7 @@ export default function ProfileScreen() {
   };
 
   const handleChangePhoto = () => {
+posthog.capture('fn_handlechangephoto')
     if (isUploadingPhoto) return;
     if (!guardOnlineForPhotoChange()) return;
 
@@ -250,10 +264,12 @@ export default function ProfileScreen() {
       title: 'Change Profile Photo',
       hasExistingPhoto: !!user?.avatar_url,
       onTakePhoto: () => {
+posthog.capture('fn_ontakephoto')
         if (!guardOnlineForPhotoChange()) return;
         void handleTakePhoto();
       },
       onChooseFromLibrary: () => {
+posthog.capture('fn_onchoosefromlibrary')
         if (!guardOnlineForPhotoChange()) return;
         void handleChooseFromLibrary();
       },
@@ -262,6 +278,7 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = () => {
+posthog.capture('fn_handlelogout')
     showPlatformConfirm({
       title: 'Sign Out',
       message: 'Are you sure you want to sign out?',
@@ -272,6 +289,7 @@ export default function ProfileScreen() {
   };
 
   const handleThemeChange = () => {
+posthog.capture('fn_handlethemechange')
     hapticSelection();
     const options: ThemeMode[] = ['system', 'light', 'dark'];
     const labels = ['System Default', 'Light', 'Dark'];
@@ -287,6 +305,7 @@ export default function ProfileScreen() {
   };
 
   const handleCurrencyChange = () => {
+posthog.capture('fn_handlecurrencychange')
     hapticLight();
     showPlatformAlert(
       'Coming Soon',
@@ -306,11 +325,13 @@ export default function ProfileScreen() {
   // };
 
   const handleAbout = () => {
+posthog.capture('fn_handleabout')
     hapticLight();
     router.push('/settings/about');
   };
 
   const getThemeLabel = () => {
+posthog.capture('fn_getthemelabel')
     switch (themeMode) {
       case 'system': return 'System';
       case 'light': return 'Light';
@@ -319,6 +340,7 @@ export default function ProfileScreen() {
   };
 
   const getCurrencyLabel = () => {
+posthog.capture('fn_getcurrencylabel')
     const currency = CURRENCIES[defaultCurrency];
     return currency ? `${currency.symbol} ${defaultCurrency}` : defaultCurrency;
   };
@@ -329,6 +351,7 @@ export default function ProfileScreen() {
 
   // Format phone for display
   const formatPhone = (phone: string) => {
+posthog.capture('fn_formatphone')
     if (phone.startsWith('+')) {
       const countryCode = phone.slice(0, 3);
       const number = phone.slice(3);

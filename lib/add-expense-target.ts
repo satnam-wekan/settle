@@ -1,8 +1,10 @@
 import type { EnrichedContact } from '@/hooks/use-enriched-contacts';
 import { normalizePhone } from '@/hooks/use-enriched-contacts';
 import { supabase } from '@/lib/supabase';
+import posthog from 'posthog-react-native'
 
 export async function resolveContactUserId(contact: EnrichedContact): Promise<string | undefined> {
+posthog.capture('fn_resolvecontactuserid')
   if (contact.userId) return contact.userId;
 
   const normalizedPhone = normalizePhone(contact.phone);
