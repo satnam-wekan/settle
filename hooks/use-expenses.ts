@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Expenses Hook
  * 
@@ -35,6 +37,7 @@ async function fetchExpensePage(
   userId: string,
   offset: number
 ): Promise<ExpensePage> {
+posthog.capture('fn_fetchexpensepage')
   const { data: expensesData, error: expensesError } = await supabase
     .from('expenses')
     .select(`
@@ -63,12 +66,14 @@ async function fetchExpensePage(
       .in('expense_id', expenseIds);
 
     splitsData?.forEach((split) => {
+posthog.capture('fn_use_expenses_l65')
       if (!splitsMap[split.expense_id]) splitsMap[split.expense_id] = [];
       splitsMap[split.expense_id].push(split);
     });
   }
 
   const items: ExpenseListItem[] = rows.map((e) => {
+posthog.capture('fn_use_expenses_l71')
     const splits = splitsMap[e.id] || [];
     const userSplit = splits.find((s) => s.user_id === userId);
 
@@ -100,6 +105,7 @@ async function fetchExpenseGroupsListItems(
   groupId: string,
   userId: string
 ): Promise<ExpenseGroupListItemWithStatus[]> {
+posthog.capture('fn_fetchexpensegroupslistitems')
   const { data: groupsData, error: groupsError } = await supabase
     .from('expense_groups')
     .select(`
@@ -131,6 +137,7 @@ async function fetchExpenseGroupsListItems(
   /** For single-line groups, description to show in list (takes precedence over group description). */
   const firstLineDescriptionMap: Record<string, string> = {};
   (childExpenses || []).forEach((e) => {
+posthog.capture('fn_use_expenses_l133')
     const gid = e.expense_group_id as string;
     if (!totalsMap[gid]) totalsMap[gid] = { total: 0, count: 0 };
     totalsMap[gid].total += Number(e.amount);
@@ -150,6 +157,7 @@ async function fetchExpenseGroupsListItems(
       .in('expense_id', childIds)
       .eq('user_id', userId);
     (splitsData || []).forEach((s) => {
+posthog.capture('fn_use_expenses_l152')
       const gid = expenseToGroupId[s.expense_id];
       if (gid) yourShareMap[gid] = (yourShareMap[gid] || 0) + Number(s.amount);
     });
@@ -157,6 +165,7 @@ async function fetchExpenseGroupsListItems(
 
   const currency: CurrencyCode = 'INR';
   return groupsData.map((g) => {
+posthog.capture('fn_use_expenses_l159')
     const { total = 0, count = 0 } = totalsMap[g.id] || {};
     const your_share = yourShareMap[g.id] ?? 0;
     const firstLineDesc = firstLineDescriptionMap[g.id];
@@ -240,6 +249,7 @@ interface UseExpensesResult {
 }
 
 export function useExpenses(groupId: string | undefined): UseExpensesResult {
+posthog.capture('fn_useexpenses')
   const { user } = useAuth();
   const { isOnline, canEditItem, refreshPendingItems } = useSync();
   const queryClient = useQueryClient();
@@ -248,6 +258,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
 
   // Load pending expenses for this group
   useEffect(() => {
+posthog.capture('fn_use_expenses_l250')
     if (groupId) {
       pendingExpenses.getByGroup(groupId).then(setLocalPendingExpenses);
     }
@@ -288,6 +299,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
 
   // Grouped-by-default: list from expense_groups + pending only (no standalone fetch)
   const expenses = useMemo((): GroupTabExpenseItem[] => {
+posthog.capture('fn_use_expenses_l290')
     const groupItems: GroupTabExpenseItem[] = expenseGroupsListItems.map((g) => ({
       ...g,
       canEdit: canEditItem(g.id),
@@ -315,6 +327,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
 
     const merged = [...pendingItems, ...groupItems];
     return merged.sort((a, b) => {
+posthog.capture('fn_use_expenses_l317')
       if (a.isPending && !b.isPending) return -1;
       if (!a.isPending && b.isPending) return 1;
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
@@ -323,6 +336,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
 
   // Helper to invalidate related queries
   const invalidateQueries = () => {
+posthog.capture('fn_invalidatequeries')
     queryClient.invalidateQueries({ queryKey: queryKeys.expenses(groupId || '') });
     queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroupsList(groupId || '') });
     queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId || '') });
@@ -334,6 +348,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async ({ formData, overrideGroupId }: { formData: ExpenseFormData; overrideGroupId?: string }): Promise<string> => {
+posthog.capture('fn_mutationfn')
       const effectiveGroupId = overrideGroupId || groupId;
       if (!effectiveGroupId || !user) throw new Error('No group or user');
 
@@ -404,6 +419,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror')
       setMutationError(err instanceof Error ? err.message : 'Failed to create expense');
     },
   });
@@ -411,6 +427,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   // Create grouped expense mutation (1+ lines → expense_group + N expenses via RPC; single-line = 1-line group)
   const createGroupedExpenseMutation = useMutation({
     mutationFn: async ({ formData, overrideGroupId }: { formData: GroupedExpenseFormData; overrideGroupId?: string }): Promise<string> => {
+posthog.capture('fn_mutationfn_l413')
       const effectiveGroupId = overrideGroupId || groupId;
       if (!effectiveGroupId || !user) throw new Error('No group or user');
       if (!formData.lines.length || formData.lines.length < 1) {
@@ -445,6 +462,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l447')
       setMutationError(err instanceof Error ? err.message : 'Failed to create grouped expense');
     },
   });
@@ -452,6 +470,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   // Update grouped expense mutation
   const updateGroupedExpenseMutation = useMutation({
     mutationFn: async ({ expenseGroupId, formData }: { expenseGroupId: string; formData: GroupedExpenseFormData }): Promise<void> => {
+posthog.capture('fn_mutationfn_l454')
       if (!formData.lines.length || formData.lines.length < 1) {
         throw new Error('Grouped expense requires at least 1 line');
       }
@@ -473,12 +492,14 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
       if (error) throw error;
     },
     onSuccess: (_, { expenseGroupId }) => {
+posthog.capture('fn_onsuccess')
       queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroup(expenseGroupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroupsList(groupId || '') });
       queryClient.invalidateQueries({ queryKey: queryKeys.expenses(groupId || '') });
       queryClient.invalidateQueries({ queryKey: queryKeys.recentActivity });
     },
     onError: (err) => {
+posthog.capture('fn_onerror_l481')
       setMutationError(err instanceof Error ? err.message : 'Failed to update grouped expense');
     },
   });
@@ -492,6 +513,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
       expenseGroupId: string;
       data: { description: string; category_id: string | null; paid_by: string; currency: CurrencyCode; expense_date: Date; amount: number; split_between: string[]; notes?: string };
     }): Promise<string> => {
+posthog.capture('fn_mutationfn_l488')
       const { data: expenseId, error } = await supabase.rpc('convert_grouped_expense_to_single', {
         p_expense_group_id: expenseGroupId,
         p_description: formData.description.trim(),
@@ -508,12 +530,14 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
       return expenseId as string;
     },
     onSuccess: (_, { expenseGroupId }) => {
+posthog.capture('fn_onsuccess_l510')
       queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroup(expenseGroupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.expenseGroupsList(groupId || '') });
       queryClient.invalidateQueries({ queryKey: queryKeys.expenses(groupId || '') });
       queryClient.invalidateQueries({ queryKey: queryKeys.recentActivity });
     },
     onError: (err) => {
+posthog.capture('fn_onerror_l516')
       setMutationError(err instanceof Error ? err.message : 'Failed to convert to single expense');
     },
   });
@@ -521,6 +545,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   // Delete expense mutation
   const deleteExpenseMutation = useMutation({
     mutationFn: async (expenseId: string) => {
+posthog.capture('fn_mutationfn_l523')
       const isPending = expenseId.startsWith('pending_');
 
       if (isPending) {
@@ -548,11 +573,13 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l550')
       setMutationError(err instanceof Error ? err.message : 'Failed to delete expense');
     },
   });
 
   const createExpense = async (formData: ExpenseFormData, overrideGroupId?: string): Promise<string | null> => {
+posthog.capture('fn_createexpense')
     setMutationError(null);
     try {
       return await createExpenseMutation.mutateAsync({ formData, overrideGroupId });
@@ -562,6 +589,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   };
 
   const createGroupedExpense = async (formData: GroupedExpenseFormData, overrideGroupId?: string): Promise<string | null> => {
+posthog.capture('fn_creategroupedexpense')
     setMutationError(null);
     try {
       return await createGroupedExpenseMutation.mutateAsync({ formData, overrideGroupId });
@@ -571,6 +599,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   };
 
   const updateGroupedExpense = async (expenseGroupId: string, formData: GroupedExpenseFormData): Promise<boolean> => {
+posthog.capture('fn_updategroupedexpense')
     setMutationError(null);
     try {
       await updateGroupedExpenseMutation.mutateAsync({ expenseGroupId, formData });
@@ -584,6 +613,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
     expenseGroupId: string,
     data: { description: string; category_id: string | null; paid_by: string; currency: CurrencyCode; expense_date: Date; amount: number; split_between: string[]; notes?: string }
   ): Promise<string | null> => {
+posthog.capture('fn_convertgroupedexpensetosingle')
     setMutationError(null);
     try {
       return await convertGroupedExpenseToSingleMutation.mutateAsync({ expenseGroupId, data });
@@ -593,6 +623,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   };
 
   const deleteExpense = async (expenseId: string): Promise<boolean> => {
+posthog.capture('fn_deleteexpense')
     setMutationError(null);
     try {
       await deleteExpenseMutation.mutateAsync(expenseId);
@@ -603,6 +634,7 @@ export function useExpenses(groupId: string | undefined): UseExpensesResult {
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

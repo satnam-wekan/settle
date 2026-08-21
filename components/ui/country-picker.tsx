@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Country Picker Component
  * 
@@ -28,6 +30,7 @@ interface CountryPickerProps {
 }
 
 export function CountryPicker({ selectedCountry, onSelect }: CountryPickerProps) {
+posthog.capture('fn_countrypicker')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   
@@ -42,6 +45,7 @@ export function CountryPicker({ selectedCountry, onSelect }: CountryPickerProps)
   );
 
   const handleSelect = useCallback((country: Country) => {
+posthog.capture('fn_country_picker_l44')
     onSelect(country);
     setIsOpen(false);
     setSearch('');
@@ -118,6 +122,7 @@ export function CountryPicker({ selectedCountry, onSelect }: CountryPickerProps)
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
+posthog.capture('fn_country_picker_l120')
               const isSelected = item.code === selectedCountry.code;
               return (
                 <Pressable

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Sync Context
  * 
@@ -58,6 +60,7 @@ const SyncContext = createContext<SyncContextType | undefined>(undefined);
 // ============================================
 
 export function SyncProvider({ children }: { children: ReactNode }) {
+posthog.capture('fn_syncprovider')
   const { user } = useAuth();
   const { isOnline, refresh: refreshNetworkStatus } = useNetworkStatus();
   
@@ -71,6 +74,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Refresh pending items from storage
   const refreshPendingItems = useCallback(async () => {
+posthog.capture('fn_sync_context_l73')
     const [expenses, settlements] = await Promise.all([
       pendingExpenses.getAll(),
       pendingSettlements.getAll(),
@@ -82,6 +86,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Update pending count
   const updatePendingCount = useCallback(async () => {
+posthog.capture('fn_sync_context_l84')
     const count = await syncQueue.count();
     setPendingCount(count);
     await refreshPendingItems();
@@ -89,17 +94,20 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Check if an ID is a pending (offline-created) item
   const isPendingItem = useCallback((id: string): boolean => {
+posthog.capture('fn_sync_context_l91')
     return id.startsWith('pending_');
   }, []);
 
   // Check if an item can be edited (online, or pending item when offline)
   const canEditItem = useCallback((id: string): boolean => {
+posthog.capture('fn_sync_context_l96')
     if (isOnline) return true; // Can edit everything when online
     return isPendingItem(id); // Offline: can only edit pending items
   }, [isOnline, isPendingItem]);
 
   // Sync function
   const sync = useCallback(async (): Promise<SyncResult | null> => {
+posthog.capture('fn_sync_context_l102')
     if (!user || !isOnline) {
       console.log('[SyncContext] Cannot sync: no user or offline');
       return null;
@@ -128,11 +136,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Update pending count on mount and when user changes
   useEffect(() => {
+posthog.capture('fn_sync_context_l130')
     updatePendingCount();
   }, [updatePendingCount, user]);
 
   // Track offline -> online transitions
   useEffect(() => {
+posthog.capture('fn_sync_context_l135')
     if (!isOnline) {
       setWasOffline(true);
     }
@@ -140,6 +150,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Auto-sync when coming back online
   useEffect(() => {
+posthog.capture('fn_sync_context_l142')
     if (isOnline && wasOffline && user) {
       console.log('[SyncContext] Back online, triggering sync...');
       setWasOffline(false);
@@ -149,6 +160,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Initial sync on login
   useEffect(() => {
+posthog.capture('fn_sync_context_l151')
     if (user && isOnline && syncStatus === 'idle') {
       sync();
     }
@@ -200,6 +212,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 // ============================================
 
 export function useSync() {
+posthog.capture('fn_usesync')
   const context = useContext(SyncContext);
   if (context === undefined) {
     throw new Error('useSync must be used within a SyncProvider');

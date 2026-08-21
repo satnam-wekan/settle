@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Network Status Hook
  * 
@@ -10,6 +12,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 // Simple online detection using fetch
 async function checkOnline(): Promise<boolean> {
+posthog.capture('fn_checkonline')
   try {
     // Try to reach Supabase (or any reliable endpoint)
     const controller = new AbortController();
@@ -35,11 +38,13 @@ export interface NetworkStatus {
 }
 
 export function useNetworkStatus(): NetworkStatus {
+posthog.capture('fn_usenetworkstatus')
   const [isOnline, setIsOnline] = useState(true); // Assume online initially
   const [isChecking, setIsChecking] = useState(false);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
 
   const refresh = useCallback(async () => {
+posthog.capture('fn_use_network_status_l42')
     setIsChecking(true);
     try {
       const online = await checkOnline();
@@ -54,12 +59,15 @@ export function useNetworkStatus(): NetworkStatus {
 
   // Check on mount
   useEffect(() => {
+posthog.capture('fn_use_network_status_l56')
     refresh();
   }, [refresh]);
 
   // Check when app comes to foreground
   useEffect(() => {
+posthog.capture('fn_use_network_status_l61')
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
+posthog.capture('fn_handleappstatechange')
       if (nextAppState === 'active') {
         refresh();
       }
@@ -71,6 +79,7 @@ export function useNetworkStatus(): NetworkStatus {
 
   // Periodic check - faster when offline to detect recovery quickly
   useEffect(() => {
+posthog.capture('fn_use_network_status_l73')
     // When offline: check every 5 seconds to detect network recovery
     // When online: check every 10 seconds as a heartbeat
     const intervalMs = isOnline ? 10000 : 5000;

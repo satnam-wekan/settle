@@ -8,6 +8,7 @@ import {
   shouldUseExplicitNativeChrome,
   type PlatformChrome,
 } from '@/lib/platform-theme';
+import posthog from 'posthog-react-native'
 
 export function usePlatformChrome(): PlatformChrome & {
   isDark: boolean;
@@ -15,6 +16,7 @@ export function usePlatformChrome(): PlatformChrome & {
   useExplicitNativeChrome: boolean;
   iosTabBarBlurEffect: ReturnType<typeof getIosTabBarBlurEffect> | undefined;
 } {
+posthog.capture('fn_useplatformchrome')
   const colorScheme = useColorScheme();
   const { themeMode } = useSettings();
   const isDark = colorScheme === 'dark';

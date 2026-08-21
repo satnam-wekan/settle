@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Settings Context
  * 
@@ -48,6 +50,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 // ============================================
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
+posthog.capture('fn_settingsprovider')
   const systemColorScheme = useSystemColorScheme();
   
   const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
@@ -57,7 +60,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Load settings from storage on mount
   useEffect(() => {
+posthog.capture('fn_settings_context_l59')
     const loadSettings = async () => {
+posthog.capture('fn_loadsettings')
       try {
         const [savedTheme, savedCurrency, savedNotifications] = await Promise.all([
           storage.get<ThemeMode>(STORAGE_KEYS.THEME),
@@ -90,18 +95,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Theme setter with persistence
   const setThemeMode = useCallback(async (mode: ThemeMode) => {
+posthog.capture('fn_settings_context_l92')
     setThemeModeState(mode);
     await storage.set(STORAGE_KEYS.THEME, mode);
   }, []);
 
   // Currency setter with persistence
   const setDefaultCurrency = useCallback(async (currency: CurrencyCode) => {
+posthog.capture('fn_settings_context_l98')
     setDefaultCurrencyState(currency);
     await storage.set(STORAGE_KEYS.DEFAULT_CURRENCY, currency);
   }, []);
 
   // Notifications setter with persistence
   const setNotificationsEnabled = useCallback(async (enabled: boolean) => {
+posthog.capture('fn_settings_context_l104')
     setNotificationsEnabledState(enabled);
     await storage.set(STORAGE_KEYS.NOTIFICATIONS_ENABLED, enabled);
   }, []);
@@ -129,6 +137,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 // ============================================
 
 export function useSettings() {
+posthog.capture('fn_usesettings')
   const context = useContext(SettingsContext);
   if (context === undefined) {
     throw new Error('useSettings must be used within a SettingsProvider');

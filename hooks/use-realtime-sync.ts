@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Realtime Sync Hook
  * 
@@ -30,6 +32,7 @@ interface RealtimePayload {
  * Handles cache invalidation based on which table changed
  */
 function handleTableChange(table: TableName, payload: RealtimePayload) {
+posthog.capture('fn_handletablechange')
   console.log(`[Realtime] ${payload.eventType} on ${table}`, payload.new?.id || payload.old?.id);
 
   switch (table) {
@@ -87,11 +90,13 @@ function handleTableChange(table: TableName, payload: RealtimePayload) {
  * Call this once at the app root level (e.g., in _layout.tsx)
  */
 export function useRealtimeSync() {
+posthog.capture('fn_userealtimesync')
   const { user } = useAuth();
   const channelRef = useRef<RealtimeChannel | null>(null);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
   useEffect(() => {
+posthog.capture('fn_use_realtime_sync_l94')
     if (!user) {
       // Clean up if user logs out
       if (channelRef.current) {
@@ -131,6 +136,7 @@ export function useRealtimeSync() {
         (payload) => handleTableChange('group_members', payload as unknown as RealtimePayload)
       )
       .subscribe((status) => {
+posthog.capture('fn_use_realtime_sync_l133')
         console.log('[Realtime] Subscription status:', status);
       });
 
@@ -138,6 +144,7 @@ export function useRealtimeSync() {
 
     // Handle app state changes - reconnect when app comes to foreground
     const handleAppStateChange = (nextState: AppStateStatus) => {
+posthog.capture('fn_handleappstatechange')
       if (appStateRef.current.match(/inactive|background/) && nextState === 'active') {
         console.log('[Realtime] App returned to foreground, refreshing data');
         // Invalidate all queries to get fresh data
@@ -150,6 +157,7 @@ export function useRealtimeSync() {
 
     // Cleanup
     return () => {
+posthog.capture('fn_use_realtime_sync_l152')
       console.log('[Realtime] Cleaning up subscription');
       subscription.remove();
       if (channelRef.current) {

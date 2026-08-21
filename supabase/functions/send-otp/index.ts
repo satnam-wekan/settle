@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Send OTP Edge Function
  * 
@@ -24,6 +26,7 @@ import { generateOtp, hashOtp, sendSms, OTP_CONFIG, type OtpPurpose } from '../_
 
 // Helper to return JSON response (always 200 for business logic)
 function jsonResponse(data: Record<string, unknown>, status = 200) {
+posthog.capture('fn_jsonresponse')
   return new Response(
     JSON.stringify(data),
     { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -31,6 +34,7 @@ function jsonResponse(data: Record<string, unknown>, status = 200) {
 }
 
 serve(async (req) => {
+posthog.capture('fn_index_l33')
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });

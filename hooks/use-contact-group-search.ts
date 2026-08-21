@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Contact & Group Search Hook
  *
@@ -45,6 +47,7 @@ interface UseContactGroupSearchResult {
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useContactGroupSearch(): UseContactGroupSearchResult {
+posthog.capture('fn_usecontactgroupsearch')
   const { contacts, groups, isLoading, hasContactPermission, loadInitialData } =
     useEnrichedContacts();
 
@@ -52,6 +55,7 @@ export function useContactGroupSearch(): UseContactGroupSearchResult {
 
   const search = useCallback(
     (query: string) => {
+posthog.capture('fn_use_contact_group_search_l54')
       const trimmed = query.trim().toLowerCase();
 
       const mapToResult = (c: (typeof contacts)[number]): SearchResultContact => ({
@@ -91,6 +95,7 @@ export function useContactGroupSearch(): UseContactGroupSearchResult {
   );
 
   useEffect(() => {
+posthog.capture('fn_use_contact_group_search_l93')
     loadInitialData();
   }, [loadInitialData]);
 

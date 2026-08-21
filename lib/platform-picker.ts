@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Cross-platform dialogs — ActionSheet pickers on iOS, Alert on Android.
  */
@@ -43,6 +45,7 @@ export function showPlatformPicker({
   cancelLabel = 'Cancel',
   options,
 }: PlatformPickerConfig) {
+posthog.capture('fn_showplatformpicker')
   if (Platform.OS === 'ios') {
     const labels = options.map((o) => o.label + (o.selected ? ' ✓' : ''));
     const destructiveIndex = options.findIndex((o) => o.destructive);
@@ -56,6 +59,7 @@ export function showPlatformPicker({
         message,
       },
       (buttonIndex) => {
+posthog.capture('fn_platform_picker_l58')
         if (buttonIndex > 0) {
           options[buttonIndex - 1].onPress?.();
         }
@@ -87,12 +91,14 @@ export function showPlatformConfirm({
   destructive = false,
   onConfirm,
 }: PlatformConfirmConfig) {
+posthog.capture('fn_showplatformconfirm')
   Alert.alert(title, message, [
     { text: cancelLabel, style: 'cancel' },
     {
       text: confirmLabel,
       style: destructive ? 'destructive' : 'default',
       onPress: () => {
+posthog.capture('fn_onpress')
         void onConfirm();
       },
     },
@@ -108,6 +114,7 @@ export function showPhotoSourcePicker({
   onChooseFromLibrary,
   onRemovePhoto,
 }: PhotoSourcePickerConfig) {
+posthog.capture('fn_showphotosourcepicker')
   const options: PlatformPickerOption[] = [
     { label: 'Take Photo', onPress: onTakePhoto },
     { label: 'Choose from Library', onPress: onChooseFromLibrary },
@@ -131,10 +138,12 @@ export function showPlatformAlert(
   buttonLabel = 'OK',
   onPress?: () => void,
 ) {
+posthog.capture('fn_showplatformalert')
   Alert.alert(title, message, [{ text: buttonLabel, onPress }]);
 }
 
 /** Offline guard message used across the app */
 export function showOfflineAlert(message: string, title = 'No Connection') {
+posthog.capture('fn_showofflinealert')
   showPlatformAlert(title, message);
 }

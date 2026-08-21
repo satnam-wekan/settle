@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Sync Manager
  * 
@@ -33,6 +35,7 @@ type ActionProcessor = (payload: unknown) => Promise<void>;
 const processors: Record<SyncActionType, ActionProcessor> = {
   // Group actions
   CREATE_GROUP: async (payload) => {
+posthog.capture('fn_create_group')
     const { name, description, currency, created_by } = payload as {
       name: string;
       description?: string;
@@ -49,6 +52,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
   },
 
   UPDATE_GROUP: async (payload) => {
+posthog.capture('fn_update_group')
     const { id, ...updates } = payload as { id: string; [key: string]: unknown };
     const { error } = await supabase.from('groups').update(updates).eq('id', id);
     if (error) throw error;
@@ -56,6 +60,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // Soft delete: use RPC function to bypass RLS
   DELETE_GROUP: async (payload) => {
+posthog.capture('fn_delete_group')
     const { id } = payload as { id: string };
     const { error } = await supabase.rpc('soft_delete_group', { p_group_id: id });
     if (error) throw error;
@@ -63,6 +68,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // Restore soft-deleted group: use RPC function to bypass RLS
   RESTORE_GROUP: async (payload) => {
+posthog.capture('fn_restore_group')
     const { id } = payload as { id: string };
     const { error } = await supabase.rpc('restore_group', { p_group_id: id });
     if (error) throw error;
@@ -70,6 +76,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // Group member actions
   ADD_GROUP_MEMBER: async (payload) => {
+posthog.capture('fn_add_group_member')
     const { group_id, user_id, role } = payload as {
       group_id: string;
       user_id: string;
@@ -84,6 +91,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
   },
 
   REMOVE_GROUP_MEMBER: async (payload) => {
+posthog.capture('fn_remove_group_member')
     const { group_id, user_id } = payload as { group_id: string; user_id: string };
     const { error } = await supabase
       .from('group_members')
@@ -95,6 +103,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // Expense actions
   CREATE_EXPENSE: async (payload) => {
+posthog.capture('fn_create_expense')
     const { splits, ...expense } = payload as {
       splits: { user_id: string; amount: number }[];
       [key: string]: unknown;
@@ -123,6 +132,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
   },
 
   UPDATE_EXPENSE: async (payload) => {
+posthog.capture('fn_update_expense')
     const { id, splits, ...updates } = payload as {
       id: string;
       splits?: { user_id: string; amount: number }[];
@@ -157,6 +167,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
   },
 
   DELETE_EXPENSE: async (payload) => {
+posthog.capture('fn_delete_expense')
     const { id } = payload as { id: string };
     const { error } = await supabase.from('expenses').delete().eq('id', id);
     if (error) throw error;
@@ -164,11 +175,13 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // Settlement actions
   CREATE_SETTLEMENT: async (payload) => {
+posthog.capture('fn_create_settlement')
     const { error } = await supabase.from('settlements').insert(payload);
     if (error) throw error;
   },
 
   DELETE_SETTLEMENT: async (payload) => {
+posthog.capture('fn_delete_settlement')
     const { id } = payload as { id: string };
     const { error } = await supabase.from('settlements').delete().eq('id', id);
     if (error) throw error;
@@ -176,6 +189,7 @@ const processors: Record<SyncActionType, ActionProcessor> = {
 
   // User actions
   UPDATE_USER: async (payload) => {
+posthog.capture('fn_update_user')
     const { id, ...updates } = payload as { id: string; [key: string]: unknown };
     const { error } = await supabase.from('users').update(updates).eq('id', id);
     if (error) throw error;
@@ -191,6 +205,7 @@ export const syncManager = {
    * Process all pending actions in the queue
    */
   async processQueue(): Promise<SyncResult> {
+posthog.capture('fn_processqueue')
     const result: SyncResult = {
       success: true,
       synced: 0,
@@ -250,6 +265,7 @@ export const syncManager = {
    * Fetch latest data from server and update cache
    */
   async pullFromServer(userId: string): Promise<void> {
+posthog.capture('fn_pullfromserver')
     console.log('[SyncManager] Pulling data from server...');
 
     try {
@@ -307,6 +323,7 @@ export const syncManager = {
    * Full sync: process queue then pull latest data
    */
   async fullSync(userId: string): Promise<SyncResult> {
+posthog.capture('fn_fullsync')
     // First, process any pending actions
     const queueResult = await this.processQueue();
 
@@ -327,6 +344,7 @@ export const syncManager = {
    * Clear all local data (for logout)
    */
   async clearLocalData(): Promise<void> {
+posthog.capture('fn_clearlocaldata')
     await syncQueue.clear();
     await storage.clearAll();
     console.log('[SyncManager] Local data cleared');
