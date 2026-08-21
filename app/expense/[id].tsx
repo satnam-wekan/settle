@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Expense Detail Screen
  *
@@ -35,6 +37,7 @@ import type { CurrencyCode } from '@/types';
 import { CURRENCIES } from '@/types/database';
 
 export default function ExpenseDetailScreen() {
+posthog.capture('fn_expensedetailscreen')
   const { id } = useLocalSearchParams<{ id: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
@@ -47,6 +50,7 @@ export default function ExpenseDetailScreen() {
 
   // Track expense viewed
   useEffect(() => {
+posthog.capture('fn_id_l49')
     if (expense) {
       Analytics.track(EXPENSE_EVENTS.EXPENSE_VIEWED, {
         expense_id: id,
@@ -76,6 +80,7 @@ export default function ExpenseDetailScreen() {
     `${CURRENCIES[currency].symbol}${value.toFixed(2)}`;
 
   const handleEdit = () => {
+posthog.capture('fn_handleedit')
     if (!expense) return;
     Analytics.track(EXPENSE_EVENTS.EXPENSE_EDITED, {
       expense_id: id,
@@ -89,6 +94,7 @@ export default function ExpenseDetailScreen() {
   };
 
   const handleDelete = () => {
+posthog.capture('fn_handledelete')
     hapticHeavy();
     showPlatformConfirm({
       title: 'Delete Expense',
@@ -96,6 +102,7 @@ export default function ExpenseDetailScreen() {
       confirmLabel: 'Delete',
       destructive: true,
       onConfirm: async () => {
+posthog.capture('fn_onconfirm')
         setIsDeleting(true);
         const success = await deleteExpense();
         setIsDeleting(false);

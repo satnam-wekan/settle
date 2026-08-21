@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Groups Screen
  * 
@@ -46,6 +48,7 @@ const ACTIVITY_MAX_MS = 28 * 24 * 60 * 60 * 1000; // 28 days
 const ARCHIVED_ORANGE: [number, number, number] = [234, 88, 12]; // #EA580C
 
 function hexToRgb(hex: string): [number, number, number] {
+posthog.capture('fn_hextorgb')
   return [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
@@ -58,6 +61,7 @@ function lerpColor(
   to: [number, number, number],
   t: number,
 ): string {
+posthog.capture('fn_lerpcolor')
   const r = Math.round(from[0] + (to[0] - from[0]) * t);
   const g = Math.round(from[1] + (to[1] - from[1]) * t);
   const b = Math.round(from[2] + (to[2] - from[2]) * t);
@@ -65,6 +69,7 @@ function lerpColor(
 }
 
 function getActivityColor(dateStr: string | null, isDark: boolean): string {
+posthog.capture('fn_getactivitycolor')
   if (!dateStr) return isDark ? '#D1D5DB' : '#4B5563';
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const t = Math.min(Math.max(diffMs / ACTIVITY_MAX_MS, 0), 1);
@@ -75,6 +80,7 @@ function getActivityColor(dateStr: string | null, isDark: boolean): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function GroupsScreen() {
+posthog.capture('fn_groupsscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { groups, isLoading, error, refresh } = useGroups();
@@ -95,12 +101,14 @@ export default function GroupsScreen() {
   const cardBg = isDark ? colors.gray[800] : colors.white;
 
   const onRefresh = useCallback(async () => {
+posthog.capture('fn_groups_l97')
     setRefreshing(true);
     await refresh();
     setRefreshing(false);
   }, [refresh]);
 
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+posthog.capture('fn_groups_l103')
     const y = e.nativeEvent.contentOffset.y;
     const dy = y - lastScrollY.current;
     lastScrollY.current = y;
@@ -110,6 +118,7 @@ export default function GroupsScreen() {
   }, []);
 
   const displayedGroups = useMemo(() => {
+posthog.capture('fn_groups_l112')
     switch (activeFilter) {
       case 'active':   return groups.filter((g) => g.has_active_phase);
       case 'archived': return groups.filter((g) => !g.has_active_phase);
@@ -120,6 +129,7 @@ export default function GroupsScreen() {
   // Refetch when screen comes into focus (e.g., after creating a group)
   useFocusEffect(
     useCallback(() => {
+posthog.capture('fn_groups_l122')
       if (isOnline) {
         refresh();
       }
@@ -127,6 +137,7 @@ export default function GroupsScreen() {
   );
 
   const handleCreateGroup = () => {
+posthog.capture('fn_handlecreategroup')
     if (!isOnline) {
       hapticWarning();
       showOfflineAlert('Creating groups requires an internet connection.');
@@ -137,11 +148,13 @@ export default function GroupsScreen() {
   };
 
   const handleGroupPress = (group: GroupListItem) => {
+posthog.capture('fn_handlegrouppress')
     hapticLight();
     router.push(`/group/${group.id}`);
   };
 
   const formatLastActivity = (dateStr: string | null): string => {
+posthog.capture('fn_formatlastactivity')
     if (!dateStr) return 'No activity';
     const date = new Date(dateStr);
     const now = new Date();
@@ -226,6 +239,7 @@ export default function GroupsScreen() {
   );
 
   const renderEmptyState = () => {
+posthog.capture('fn_renderemptystate')
     const content = !isOnline ? (
       <EmptyState
         icon="icloud.slash"

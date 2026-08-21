@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Set Password Screen - Step 3
  * 
@@ -29,6 +31,7 @@ import { Analytics } from '@/lib/analytics';
 import { AUTH_EVENTS } from '@/lib/analytics-events';
 
 export default function SetPasswordScreen() {
+posthog.capture('fn_setpasswordscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const params = useLocalSearchParams<{ phone: string; name: string; signupToken: string }>();
@@ -49,10 +52,12 @@ export default function SetPasswordScreen() {
 
   // Track screen view
   useEffect(() => {
+posthog.capture('fn_set_password_l51')
     Analytics.trackScreen('set_password');
   }, []);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     const newErrors: Record<string, string> = {};
 
     if (!password) {
@@ -74,6 +79,7 @@ export default function SetPasswordScreen() {
   };
 
   const handleCreateAccount = async () => {
+posthog.capture('fn_handlecreateaccount')
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -174,6 +180,7 @@ export default function SetPasswordScreen() {
   };
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
@@ -183,6 +190,7 @@ export default function SetPasswordScreen() {
 
   // Password strength indicator
   const getPasswordStrength = () => {
+posthog.capture('fn_getpasswordstrength')
     if (!password) return { level: 0, label: '', color: colors.gray[400] };
 
     let strength = 0;

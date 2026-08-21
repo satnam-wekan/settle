@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Styled Button Component
  */
@@ -46,12 +48,14 @@ export const Button = forwardRef<React.ElementRef<typeof Pressable>, ButtonProps
     },
     ref
   ) => {
+posthog.capture('fn_button_l34')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
 
     const isDisabled = disabled || loading;
 
     const getBackgroundColor = () => {
+posthog.capture('fn_getbackgroundcolor')
       if (isDisabled) return colors.gray[400];
       switch (variant) {
         case 'primary':
@@ -67,6 +71,7 @@ export const Button = forwardRef<React.ElementRef<typeof Pressable>, ButtonProps
     };
 
     const getTextColor = () => {
+posthog.capture('fn_gettextcolor')
       if (isDisabled) return colors.white;
       switch (variant) {
         case 'primary':
@@ -82,6 +87,7 @@ export const Button = forwardRef<React.ElementRef<typeof Pressable>, ButtonProps
     };
 
     const getBorderColor = () => {
+posthog.capture('fn_getbordercolor')
       if (variant === 'outline') {
         return isDisabled ? colors.gray[400] : colors.primary[500];
       }

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 // Fallback for web — uses Material Icons via SF Symbol mapping.
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -20,6 +22,7 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
+posthog.capture('fn_iconsymbol')
   return (
     <MaterialIcons
       color={color}

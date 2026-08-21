@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Offline Storage Layer
  * 
@@ -54,6 +56,7 @@ export const storage = {
    * Get a value from storage
    */
   async get<T>(key: string): Promise<T | null> {
+posthog.capture('fn_get')
     try {
       const value = await AsyncStorage.getItem(key);
       if (value === null) return null;
@@ -68,6 +71,7 @@ export const storage = {
    * Set a value in storage
    */
   async set<T>(key: string, value: T): Promise<boolean> {
+posthog.capture('fn_set')
     try {
       await AsyncStorage.setItem(key, JSON.stringify(value));
       return true;
@@ -81,6 +85,7 @@ export const storage = {
    * Remove a value from storage
    */
   async remove(key: string): Promise<boolean> {
+posthog.capture('fn_remove')
     try {
       await AsyncStorage.removeItem(key);
       return true;
@@ -94,6 +99,7 @@ export const storage = {
    * Clear all settle-related data (for logout)
    */
   async clearAll(): Promise<boolean> {
+posthog.capture('fn_clearall')
     try {
       const keys = Object.values(STORAGE_KEYS);
       await AsyncStorage.multiRemove(keys);
@@ -110,6 +116,7 @@ export const storage = {
   async getMultiple<T extends Record<string, unknown>>(
     keys: string[]
   ): Promise<Partial<T>> {
+posthog.capture('fn_getmultiple')
     try {
       const pairs = await AsyncStorage.multiGet(keys);
       const result: Record<string, unknown> = {};
@@ -129,6 +136,7 @@ export const storage = {
    * Set multiple values at once
    */
   async setMultiple(items: Record<string, unknown>): Promise<boolean> {
+posthog.capture('fn_setmultiple')
     try {
       const pairs: [string, string][] = Object.entries(items).map(
         ([key, value]) => [key, JSON.stringify(value)]
@@ -150,9 +158,11 @@ export const cache = {
   // USER
   // ============================================
   async getUser() {
+posthog.capture('fn_getuser')
     return storage.get(STORAGE_KEYS.USER);
   },
   async setUser(user: unknown) {
+posthog.capture('fn_setuser')
     return storage.set(STORAGE_KEYS.USER, user);
   },
 
@@ -160,9 +170,11 @@ export const cache = {
   // GROUPS (raw data)
   // ============================================
   async getGroups() {
+posthog.capture('fn_getgroups')
     return storage.get<unknown[]>(STORAGE_KEYS.GROUPS) ?? [];
   },
   async setGroups(groups: unknown[]) {
+posthog.capture('fn_setgroups')
     return storage.set(STORAGE_KEYS.GROUPS, groups);
   },
 
@@ -170,9 +182,11 @@ export const cache = {
   // GROUPS LIST (transformed GroupListItem[])
   // ============================================
   async getGroupsList<T>(): Promise<T[]> {
+posthog.capture('fn_getgroupslist')
     return (await storage.get<T[]>(STORAGE_KEYS.GROUPS_LIST)) ?? [];
   },
   async setGroupsList<T>(groups: T[]) {
+posthog.capture('fn_setgroupslist')
     return storage.set(STORAGE_KEYS.GROUPS_LIST, groups);
   },
 
@@ -180,9 +194,11 @@ export const cache = {
   // FRIENDS
   // ============================================
   async getFriends<T>(): Promise<T[]> {
+posthog.capture('fn_getfriends')
     return (await storage.get<T[]>(STORAGE_KEYS.FRIENDS)) ?? [];
   },
   async setFriends<T>(friends: T[]) {
+posthog.capture('fn_setfriends')
     return storage.set(STORAGE_KEYS.FRIENDS, friends);
   },
 
@@ -190,9 +206,11 @@ export const cache = {
   // RECENT ACTIVITY
   // ============================================
   async getRecentActivity<T>(): Promise<T[]> {
+posthog.capture('fn_getrecentactivity')
     return (await storage.get<T[]>(STORAGE_KEYS.RECENT_ACTIVITY)) ?? [];
   },
   async setRecentActivity<T>(activity: T[]) {
+posthog.capture('fn_setrecentactivity')
     return storage.set(STORAGE_KEYS.RECENT_ACTIVITY, activity);
   },
 
@@ -200,9 +218,11 @@ export const cache = {
   // RECENT EXPENSE TARGETS (add sheet tier 2)
   // ============================================
   async getRecentExpenseTargets<T>(): Promise<T[]> {
+posthog.capture('fn_getrecentexpensetargets')
     return (await storage.get<T[]>(STORAGE_KEYS.RECENT_EXPENSE_TARGETS)) ?? [];
   },
   async setRecentExpenseTargets<T>(targets: T[]) {
+posthog.capture('fn_setrecentexpensetargets')
     return storage.set(STORAGE_KEYS.RECENT_EXPENSE_TARGETS, targets);
   },
 
@@ -210,9 +230,11 @@ export const cache = {
   // GROUP DETAIL (dynamic key by groupId)
   // ============================================
   async getGroupDetail<T>(groupId: string): Promise<T | null> {
+posthog.capture('fn_getgroupdetail')
     return storage.get<T>(`${STORAGE_KEYS.GROUP_DETAIL_PREFIX}${groupId}`);
   },
   async setGroupDetail<T>(groupId: string, data: T) {
+posthog.capture('fn_setgroupdetail')
     return storage.set(`${STORAGE_KEYS.GROUP_DETAIL_PREFIX}${groupId}`, data);
   },
 
@@ -220,9 +242,11 @@ export const cache = {
   // FRIEND DETAIL (dynamic key by friendId)
   // ============================================
   async getFriendDetail<T>(friendId: string): Promise<T | null> {
+posthog.capture('fn_getfrienddetail')
     return storage.get<T>(`${STORAGE_KEYS.FRIEND_DETAIL_PREFIX}${friendId}`);
   },
   async setFriendDetail<T>(friendId: string, data: T) {
+posthog.capture('fn_setfrienddetail')
     return storage.set(`${STORAGE_KEYS.FRIEND_DETAIL_PREFIX}${friendId}`, data);
   },
 
@@ -230,9 +254,11 @@ export const cache = {
   // EXPENSES (dynamic key by groupId)
   // ============================================
   async getExpenses<T>(groupId: string): Promise<T[]> {
+posthog.capture('fn_getexpenses')
     return (await storage.get<T[]>(`${STORAGE_KEYS.EXPENSES_PREFIX}${groupId}`)) ?? [];
   },
   async setExpenses<T>(groupId: string, expenses: T[]) {
+posthog.capture('fn_setexpenses')
     return storage.set(`${STORAGE_KEYS.EXPENSES_PREFIX}${groupId}`, expenses);
   },
 
@@ -240,9 +266,11 @@ export const cache = {
   // CATEGORIES
   // ============================================
   async getCategories() {
+posthog.capture('fn_getcategories')
     return storage.get<unknown[]>(STORAGE_KEYS.CATEGORIES) ?? [];
   },
   async setCategories(categories: unknown[]) {
+posthog.capture('fn_setcategories')
     return storage.set(STORAGE_KEYS.CATEGORIES, categories);
   },
 
@@ -250,9 +278,11 @@ export const cache = {
   // LAST SYNC TIME
   // ============================================
   async getLastSync(): Promise<string | null> {
+posthog.capture('fn_getlastsync')
     return storage.get<string>(STORAGE_KEYS.LAST_SYNC);
   },
   async setLastSync(timestamp: string) {
+posthog.capture('fn_setlastsync')
     return storage.set(STORAGE_KEYS.LAST_SYNC, timestamp);
   },
 };

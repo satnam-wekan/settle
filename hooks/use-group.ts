@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Single Group Hook
  * 
@@ -27,6 +29,7 @@ export interface GroupDetail extends DbGroup {
 }
 
 async function fetchGroupData(groupId: string, userId: string): Promise<GroupDetail | null> {
+posthog.capture('fn_fetchgroupdata')
   // Fetch group details
   const { data: groupData, error: groupError } = await supabase
     .from('groups')
@@ -67,6 +70,7 @@ async function fetchGroupData(groupId: string, userId: string): Promise<GroupDet
   if (balancesError) throw balancesError;
 
   const balances: GroupMemberBalance[] = (balancesData || []).map((b) => {
+posthog.capture('fn_use_group_l69')
     const member = members.find((m) => m.user_id === b.user_id);
     return {
       user: member?.user || { id: b.user_id, name: b.user_name, phone: '', avatar_url: null },
@@ -105,6 +109,7 @@ interface UseGroupResult {
 }
 
 export function useGroup(groupId: string | undefined): UseGroupResult {
+posthog.capture('fn_usegroup')
   const { user } = useAuth();
   const { isOnline } = useSync();
   const queryClient = useQueryClient();
@@ -114,6 +119,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.group(groupId || ''),
     queryFn: async () => {
+posthog.capture('fn_queryfn')
       // Return cached data when offline
       if (!isOnline) {
         return cache.getGroupDetail<GroupDetail>(groupId!);
@@ -139,6 +145,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
 
   // Helper to invalidate related queries
   const invalidateQueries = () => {
+posthog.capture('fn_invalidatequeries')
     queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId || '') });
     queryClient.invalidateQueries({ queryKey: queryKeys.groups });
     queryClient.invalidateQueries({ queryKey: queryKeys.friends });
@@ -147,6 +154,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   // Update group mutation
   const updateGroupMutation = useMutation({
     mutationFn: async (updates: DbGroupUpdate) => {
+posthog.capture('fn_mutationfn')
       if (!groupId) throw new Error('No group ID');
       
       if (isOnline) {
@@ -162,6 +170,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror')
       setMutationError(err instanceof Error ? err.message : 'Failed to update group');
     },
   });
@@ -169,6 +178,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   // Add member mutation
   const addMemberMutation = useMutation({
     mutationFn: async ({ phone, name }: { phone: string; name: string }) => {
+posthog.capture('fn_mutationfn_l171')
       if (!groupId) throw new Error('No group ID');
 
       // Block offline - screens should prevent this, but guard here too
@@ -205,6 +215,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l207')
       setMutationError(err instanceof Error ? err.message : 'Failed to add member');
     },
   });
@@ -212,6 +223,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   // Remove member mutation
   const removeMemberMutation = useMutation({
     mutationFn: async (userId: string) => {
+posthog.capture('fn_mutationfn_l214')
       if (!groupId) throw new Error('No group ID');
 
       // Block offline - screens should prevent this, but guard here too
@@ -229,6 +241,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l231')
       setMutationError(err instanceof Error ? err.message : 'Failed to remove member');
     },
   });
@@ -236,6 +249,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   // Delete group mutation (soft delete)
   const deleteGroupMutation = useMutation({
     mutationFn: async () => {
+posthog.capture('fn_mutationfn_l238')
       if (!groupId) throw new Error('No group ID');
 
       // Block offline - screens should prevent this, but guard here too
@@ -249,12 +263,14 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
       if (deleteError) throw deleteError;
     },
     onSuccess: () => {
+posthog.capture('fn_onsuccess')
       queryClient.invalidateQueries({ queryKey: queryKeys.groups });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends });
       // Remove the specific group from cache
       queryClient.removeQueries({ queryKey: queryKeys.group(groupId || '') });
     },
     onError: (err) => {
+posthog.capture('fn_onerror_l257')
       setMutationError(err instanceof Error ? err.message : 'Failed to delete group');
     },
   });
@@ -262,6 +278,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   // Restore group mutation
   const restoreGroupMutation = useMutation({
     mutationFn: async () => {
+posthog.capture('fn_mutationfn_l264')
       if (!groupId) throw new Error('No group ID');
 
       if (isOnline) {
@@ -275,12 +292,14 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l277')
       setMutationError(err instanceof Error ? err.message : 'Failed to restore group');
     },
   });
 
   // Wrapper functions
   const updateGroup = async (updates: DbGroupUpdate): Promise<boolean> => {
+posthog.capture('fn_updategroup')
     setMutationError(null);
     try {
       await updateGroupMutation.mutateAsync(updates);
@@ -291,6 +310,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   };
 
   const addMember = async (phone: string, name: string): Promise<boolean> => {
+posthog.capture('fn_addmember')
     setMutationError(null);
     try {
       await addMemberMutation.mutateAsync({ phone, name });
@@ -301,6 +321,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   };
 
   const removeMember = async (userId: string): Promise<boolean> => {
+posthog.capture('fn_removemember')
     setMutationError(null);
     try {
       await removeMemberMutation.mutateAsync(userId);
@@ -311,11 +332,13 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   };
 
   const leaveGroup = async (): Promise<boolean> => {
+posthog.capture('fn_leavegroup')
     if (!user) return false;
     return removeMember(user.id);
   };
 
   const deleteGroup = async (): Promise<boolean> => {
+posthog.capture('fn_deletegroup')
     setMutationError(null);
     try {
       await deleteGroupMutation.mutateAsync();
@@ -326,6 +349,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   };
 
   const restoreGroup = async (): Promise<boolean> => {
+posthog.capture('fn_restoregroup')
     setMutationError(null);
     try {
       await restoreGroupMutation.mutateAsync();
@@ -336,6 +360,7 @@ export function useGroup(groupId: string | undefined): UseGroupResult {
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 
