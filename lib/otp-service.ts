@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * OTP Service
  * 
@@ -53,6 +55,7 @@ export async function sendOtp(
   phone: string,
   purpose: OtpPurpose
 ): Promise<SendOtpResult> {
+posthog.capture('fn_sendotp')
   try {
     // Validate phone
     if (!phone || phone.length < 10) {
@@ -88,6 +91,7 @@ export async function verifyOtp(
   otp: string,
   purpose: OtpPurpose
 ): Promise<VerifyOtpResult> {
+posthog.capture('fn_verifyotp')
   try {
     // Validate inputs
     if (!phone || !otp) {
@@ -127,6 +131,7 @@ export async function checkOtpVerified(
   phone: string,
   purpose: OtpPurpose
 ): Promise<boolean> {
+posthog.capture('fn_checkotpverified')
   try {
     const { data, error } = await supabase.rpc('check_otp_verified', {
       p_phone: phone,
@@ -149,6 +154,7 @@ export async function checkOtpVerified(
  * Get resend cooldown in seconds
  */
 export function getResendCooldown(): number {
+posthog.capture('fn_getresendcooldown')
   return RESEND_COOLDOWN_SECONDS;
 }
 
@@ -156,5 +162,6 @@ export function getResendCooldown(): number {
  * Get OTP expiry in minutes
  */
 export function getOtpExpiry(): number {
+posthog.capture('fn_getotpexpiry')
   return OTP_EXPIRY_MINUTES;
 }

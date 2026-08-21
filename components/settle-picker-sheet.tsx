@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * SettlePickerSheet
  *
@@ -39,6 +41,7 @@ export interface SettlePickerSheetProps {
 
 export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>(
   ({ friends, isLoading, onClose }, ref) => {
+posthog.capture('fn_settle_picker_sheet_l41')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
     const insets = useSafeAreaInsets();
@@ -71,6 +74,7 @@ export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>
     );
 
     const closeSheet = useCallback(() => {
+posthog.capture('fn_settle_picker_sheet_l73')
       if (ref && typeof ref !== 'function' && ref.current) {
         ref.current.close();
       }
@@ -78,6 +82,7 @@ export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>
 
     const handleSheetChange = useCallback(
       (index: number) => {
+posthog.capture('fn_settle_picker_sheet_l80')
         const opened = index >= 0;
         setIsOpen(opened);
 
@@ -95,6 +100,7 @@ export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>
 
     const handleSelect = useCallback(
       (target: SettleTarget) => {
+posthog.capture('fn_settle_picker_sheet_l97')
         hapticLight();
         closeSheet();
         router.push({
@@ -113,6 +119,7 @@ export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>
 
     const renderRow = useCallback(
       (target: SettleTarget) => {
+posthog.capture('fn_settle_picker_sheet_l115')
         const isDebt = target.balance < 0;
         const balanceColor = isDebt ? colors.error : colors.success;
         const balanceLabel = isDebt
@@ -143,6 +150,7 @@ export const SettlePickerSheet = forwardRef<BottomSheet, SettlePickerSheetProps>
     );
 
     const renderContent = () => {
+posthog.capture('fn_rendercontent')
       if (isLoading) {
         return (
           <View style={styles.centered}>

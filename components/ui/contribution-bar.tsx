@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import type { GroupMemberBalance } from '@/types';
+import posthog from 'posthog-react-native'
 
 const getInitials = (name: string) =>
   name
@@ -18,6 +19,7 @@ interface ContributionBarProps {
 }
 
 export function ContributionBar({ balances, currentUserId, isDark }: ContributionBarProps) {
+posthog.capture('fn_contributionbar')
   const cardBg = isDark ? colors.gray[800] : colors.white;
   const textColor = isDark ? colors.text.dark.primary : colors.text.light.primary;
   const secondaryTextColor = isDark ? colors.text.dark.secondary : colors.text.light.secondary;
@@ -45,6 +47,7 @@ export function ContributionBar({ balances, currentUserId, isDark }: Contributio
     <View style={[styles.card, { backgroundColor: cardBg }]}>
       <View style={styles.barContainer}>
         {contributors.map((contributor, index) => {
+posthog.capture('fn_contribution_bar_l47')
           const isFirst = index === 0;
           const isLast = index === contributors.length - 1;
           const showLabel = contributor.percentage >= 12;

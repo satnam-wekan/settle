@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Edit Settlement Sheet
  *
@@ -48,6 +50,7 @@ export const EditSettlementSheet = forwardRef<BottomSheet, EditSettlementSheetPr
     },
     ref
   ) => {
+posthog.capture('fn_edit_settlement_sheet_l38')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
     const insets = useSafeAreaInsets();

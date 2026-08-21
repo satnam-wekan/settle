@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Reset Password Screen
  * 
@@ -27,6 +29,7 @@ import { colors } from '@/constants/colors';
 import { supabase } from '@/lib/supabase';
 
 export default function ResetPasswordScreen() {
+posthog.capture('fn_resetpasswordscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const params = useLocalSearchParams<{ phone: string; resetToken: string }>();
@@ -45,6 +48,7 @@ export default function ResetPasswordScreen() {
   const confirmPasswordRef = useRef<TextInput>(null);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     const newErrors: Record<string, string> = {};
 
     if (!password) {
@@ -66,6 +70,7 @@ export default function ResetPasswordScreen() {
   };
 
   const handleResetPassword = async () => {
+posthog.capture('fn_handleresetpassword')
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -106,6 +111,7 @@ export default function ResetPasswordScreen() {
 
   // Password strength indicator
   const getPasswordStrength = () => {
+posthog.capture('fn_getpasswordstrength')
     if (!password) return { level: 0, label: '', color: colors.gray[400] };
     
     let strength = 0;

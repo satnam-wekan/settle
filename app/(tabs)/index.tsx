@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Home Screen
  *
@@ -40,12 +42,14 @@ const homeSettlePickerActions = {
 };
 
 function computeBalanceSummary(friends: Friend[]) {
+posthog.capture('fn_computebalancesummary')
   if (!friends || friends.length === 0) {
     return { totalOwed: 0, totalOwing: 0, netBalance: 0 };
   }
   let totalOwed = 0;
   let totalOwing = 0;
   friends.forEach(friend => {
+posthog.capture('fn_index_l48')
     if (friend.total_balance > 0) totalOwed += friend.total_balance;
     else if (friend.total_balance < 0) totalOwing += Math.abs(friend.total_balance);
   });
@@ -61,6 +65,7 @@ function computeBalanceSummary(friends: Friend[]) {
  * otherwise cause all entry MotiView animations to replay.
  */
 function HomeHeader() {
+posthog.capture('fn_homeheader')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { user: authUser } = useAuth();
@@ -75,6 +80,7 @@ function HomeHeader() {
   const userName = user?.name || authUser?.user_metadata?.name || 'User';
 
   const handleOpenProfile = useCallback(() => {
+posthog.capture('fn_index_l77')
     hapticLight();
     Analytics.track(NAV_EVENTS.PROFILE_OPENED, { entry_point: 'home_avatar' });
     router.push('/profile');
@@ -130,6 +136,7 @@ function HomeHeader() {
 }
 
 export default function HomeScreen() {
+posthog.capture('fn_homescreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { contentPaddingBottom } = useTabBarOffset();
@@ -148,18 +155,22 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
+posthog.capture('fn_index_l150')
     homeSettlePickerActions.open = () => {
+posthog.capture('fn_index_l151')
       Analytics.track(SETTLEMENT_EVENTS.SETTLE_UP_SHEET_OPENED, {
         entry_point: 'home_summary_card',
       });
       settlePickerRef.current?.expand();
     };
     return () => {
+posthog.capture('fn_index_l157')
       homeSettlePickerActions.open = null;
     };
   }, []);
 
   const handleRefresh = useCallback(async () => {
+posthog.capture('fn_index_l162')
     setRefreshing(true);
     await Promise.all([refreshFriends(), refreshActivity()]);
     setRefreshing(false);
@@ -168,6 +179,7 @@ export default function HomeScreen() {
   // Refetch when screen comes into focus (e.g., after adding expense)
   useFocusEffect(
     useCallback(() => {
+posthog.capture('fn_index_l170')
       if (isOnline) {
         refreshFriends();
         refreshActivity();
@@ -196,6 +208,7 @@ export default function HomeScreen() {
   const cardBg = isDark ? colors.gray[800] : colors.white;
 
   const handleActivityPress = (item: ActivityItem) => {
+posthog.capture('fn_handleactivitypress')
     if (item.type === 'expense') {
       hapticLight();
       router.push(`/expense/${item.id}`);
@@ -209,6 +222,7 @@ export default function HomeScreen() {
   };
 
   const formatDate = (dateStr: string) => {
+posthog.capture('fn_formatdate')
     const date = new Date(dateStr);
     const now = new Date();
     const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -239,6 +253,7 @@ export default function HomeScreen() {
   }
 
   const renderActivityItem = useCallback(({ item, index }: { item: ActivityItem; index: number }) => {
+posthog.capture('fn_index_l241')
     const isSettlement = item.type === 'settlement';
     const isYouPaid = item.paid_by.id === user?.id;
     const isGrouped = item.type === 'expense_group' && (item.line_count ?? 0) > 1;
