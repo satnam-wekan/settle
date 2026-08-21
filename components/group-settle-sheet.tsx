@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Group Settle Sheet
  *
@@ -40,6 +42,7 @@ interface GroupSettleSheetProps {
 
 export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
   ({ group, currentUserId, isDark, onClose }, ref) => {
+posthog.capture('fn_group_settle_sheet_l42')
     const insets = useSafeAreaInsets();
     const snapPoints = useMemo(() => ['55%', '80%'], []);
 
@@ -68,6 +71,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
     );
 
     const closeSheet = useCallback(() => {
+posthog.capture('fn_group_settle_sheet_l70')
       if (ref && typeof ref !== 'function' && ref.current) {
         ref.current.close();
       }
@@ -75,6 +79,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
 
     // Fetch global net balances for every group member (excluding self)
     const fetchBalances = useCallback(async () => {
+posthog.capture('fn_group_settle_sheet_l77')
       const otherMembers = group.members.filter(m => m.user_id !== currentUserId);
       if (otherMembers.length === 0) {
         setBalances([]);
@@ -88,6 +93,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
 
         await Promise.all(
           otherMembers.map(async member => {
+posthog.capture('fn_group_settle_sheet_l90')
             const { data } = await supabase.rpc('calculate_balance_between_users', {
               user1_id: currentUserId,
               user2_id: member.user_id,
@@ -112,6 +118,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
 
     const handleSheetChange = useCallback(
       (index: number) => {
+posthog.capture('fn_group_settle_sheet_l114')
         const opened = index >= 0;
         setIsOpen(opened);
         if (opened && !hasFetched && !isLoading) {
@@ -127,6 +134,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
     // Left-side tap: go to the friend's transaction history
     const handleViewTransactions = useCallback(
       (member: UserSummary) => {
+posthog.capture('fn_group_settle_sheet_l129')
         hapticLight();
         closeSheet();
         router.push(`/friend/${member.id}`);
@@ -137,6 +145,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
     // Right-side button: go to settle-up pre-filled with this friend
     const handleSettle = useCallback(
       (member: UserSummary) => {
+posthog.capture('fn_group_settle_sheet_l139')
         hapticLight();
         closeSheet();
         router.push(`/settle-up?friendId=${member.id}&entry_point=group_detail`);
@@ -148,6 +157,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
     const theyOwe = balances.filter(b => b.netBalance > 0);
 
     const renderMember = (item: MemberBalance) => {
+posthog.capture('fn_rendermember')
       const isDebt = item.netBalance < 0;
       const absAmount = Math.abs(item.netBalance).toFixed(2);
       const balanceColor = isDebt ? colors.error : colors.success;
@@ -182,6 +192,7 @@ export const GroupSettleSheet = forwardRef<BottomSheet, GroupSettleSheetProps>(
     };
 
     const renderContent = () => {
+posthog.capture('fn_rendercontent')
       if (isLoading || !hasFetched) {
         return (
           <View style={styles.centered}>

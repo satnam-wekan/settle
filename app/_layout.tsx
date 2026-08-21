@@ -25,15 +25,18 @@ import {
 } from '@/lib/analytics';
 import { getNavigationTheme } from '@/lib/platform-theme';
 import { queryClient } from '@/lib/query-client';
+import posthog from 'posthog-react-native'
 
 /**
  * Component that captures the PostHog client and makes it available
  * to the analytics utility functions outside of React components
  */
 function AnalyticsSetup({ children }: { children: React.ReactNode }) {
+posthog.capture('fn_analyticssetup')
   const posthog = usePostHog();
 
   useEffect(() => {
+posthog.capture('fn_layout_l36')
     if (posthog) {
       setPostHogClient(posthog);
     }
@@ -43,6 +46,7 @@ function AnalyticsSetup({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayoutNav() {
+posthog.capture('fn_rootlayoutnav')
   const colorScheme = useColorScheme() ?? 'light';
   const navigationTheme = useMemo(() => getNavigationTheme(colorScheme), [colorScheme]);
   useAndroidChrome();
@@ -54,6 +58,7 @@ function RootLayoutNav() {
   useRealtimeSync();
 
   useEffect(() => {
+posthog.capture('fn_layout_l56')
     if (isLoading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
@@ -95,6 +100,7 @@ function RootLayoutNav() {
 }
 
 function AppProviders({ children }: { children: React.ReactNode }) {
+posthog.capture('fn_appproviders')
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
@@ -109,6 +115,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+posthog.capture('fn_rootlayout')
   if (!isAnalyticsEnabled()) {
     return (
       <AppProviders>

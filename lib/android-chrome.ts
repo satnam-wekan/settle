@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Android system chrome — edge-to-edge navigation bar + root background.
  */
@@ -8,6 +10,7 @@ import { Platform } from 'react-native';
 import { getPlatformChrome } from '@/lib/platform-theme';
 
 export async function configureAndroidChrome(isDark: boolean) {
+posthog.capture('fn_configureandroidchrome')
   if (Platform.OS !== 'android') return;
 
   const { background } = getPlatformChrome(isDark);

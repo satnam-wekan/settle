@@ -3,6 +3,7 @@ import { SymbolWeight } from 'expo-symbols';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
 import { ICON_SYMBOL_MAPPING, type IconSymbolName } from '@/components/ui/icon-symbol-mapping';
+import posthog from 'posthog-react-native'
 
 export function IconSymbol({
   name,
@@ -16,6 +17,7 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
+posthog.capture('fn_iconsymbol')
   return (
     <MaterialIcons
       color={color}

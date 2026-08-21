@@ -9,12 +9,15 @@ import { ADD_SHEET_EVENTS, type AddSheetEntryPoint } from '@/lib/analytics-event
 import { resolveContactUserId } from '@/lib/add-expense-target';
 import { hapticLight } from '@/lib/haptics';
 import { showOfflineAlert } from '@/lib/platform-picker';
+import posthog from 'posthog-react-native'
 
 export function useAddExpenseTargetActions(entryPoint: AddSheetEntryPoint) {
+posthog.capture('fn_useaddexpensetargetactions')
   const { recordRecentTarget } = useRecentExpenseTargets({ enabled: true });
 
   const handleGroupSelect = useCallback(
     (group: SearchResultGroup) => {
+posthog.capture('fn_use_add_expense_target_actions_l17')
       hapticLight();
       recordRecentTarget({ type: 'group', id: group.id, name: group.name });
       Analytics.track(ADD_SHEET_EVENTS.ADD_SHEET_TARGET_SELECTED, {
@@ -35,6 +38,7 @@ export function useAddExpenseTargetActions(entryPoint: AddSheetEntryPoint) {
 
   const handleContactSelect = useCallback(
     async (contact: EnrichedContact) => {
+posthog.capture('fn_use_add_expense_target_actions_l37')
       hapticLight();
       const friendId = await resolveContactUserId(contact);
       if (!friendId) {

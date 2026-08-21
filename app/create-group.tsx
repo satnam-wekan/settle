@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Create Group Screen
  * 
@@ -41,11 +43,13 @@ import type { EnrichedContact } from '@/hooks/use-enriched-contacts';
 // Utility functions
 
 const formatPhoneLabel = (label?: string) => {
+posthog.capture('fn_formatphonelabel')
   if (!label) return '';
   return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
 };
 
 export default function CreateGroupScreen() {
+posthog.capture('fn_creategroupscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { createGroup } = useGroups();
@@ -53,6 +57,7 @@ export default function CreateGroupScreen() {
 
   // Block if offline
   useEffect(() => {
+posthog.capture('fn_create_group_l55')
     if (!isOnline) {
       showPlatformAlert(
         'No Connection',
@@ -65,6 +70,7 @@ export default function CreateGroupScreen() {
 
   // Track screen view and group creation started
   useEffect(() => {
+posthog.capture('fn_create_group_l67')
     Analytics.trackScreen('create_group');
     Analytics.track(GROUP_EVENTS.CREATE_GROUP_STARTED);
   }, []);
@@ -76,6 +82,7 @@ export default function CreateGroupScreen() {
   // same pattern as add-expense. Closing it without selecting is fine —
   // the form stays and they can tap + any time to reopen.
   useEffect(() => {
+posthog.capture('fn_create_group_l78')
     const timer = setTimeout(() => bottomSheetRef.current?.expand(), 150);
     return () => clearTimeout(timer);
   }, []);
@@ -96,16 +103,20 @@ export default function CreateGroupScreen() {
   // Track if initial animations have played
   const hasAnimated = useRef(false);
   useEffect(() => {
+posthog.capture('fn_create_group_l98')
     hasAnimated.current = true;
   }, []);
 
   const handleOpenBottomSheet = () => {
+posthog.capture('fn_handleopenbottomsheet')
     bottomSheetRef.current?.expand();
   };
 
   const handleToggleContact = useCallback((contact: EnrichedContact) => {
+posthog.capture('fn_create_group_l106')
     hapticSelection();
     setSelectedContacts(prev => {
+posthog.capture('fn_create_group_l108')
       const isSelected = prev.some(c => c.id === contact.id);
       if (isSelected) {
         return prev.filter(c => c.id !== contact.id);
@@ -116,6 +127,7 @@ export default function CreateGroupScreen() {
   }, []);
 
   const handleTakePhoto = async () => {
+posthog.capture('fn_handletakephoto')
     hapticSelection();
     const uri = await pickImageFromCamera();
     if (uri) {
@@ -124,6 +136,7 @@ export default function CreateGroupScreen() {
   };
 
   const handleChooseFromLibrary = async () => {
+posthog.capture('fn_handlechoosefromlibrary')
     hapticSelection();
     const uri = await pickImageFromLibrary();
     if (uri) {
@@ -132,11 +145,13 @@ export default function CreateGroupScreen() {
   };
 
   const handleRemovePhoto = () => {
+posthog.capture('fn_handleremovephoto')
     hapticSelection();
     setGroupImageUri(null);
   };
 
   const handleGroupImagePress = () => {
+posthog.capture('fn_handlegroupimagepress')
     showPhotoSourcePicker({
       title: 'Group Photo',
       hasExistingPhoto: !!groupImageUri,
@@ -147,6 +162,7 @@ export default function CreateGroupScreen() {
   };
 
   const handleSubmit = async () => {
+posthog.capture('fn_handlesubmit')
     const newErrors: Record<string, string> = {};
 
     if (!groupName.trim()) {
@@ -166,6 +182,7 @@ export default function CreateGroupScreen() {
 
     try {
       const members = selectedContacts.map(contact => {
+posthog.capture('fn_create_group_l168')
         let phone = contact.phone;
         if (!phone.startsWith('+')) {
           phone = `+91${phone.replace(/^0/, '')}`;
@@ -205,6 +222,7 @@ export default function CreateGroupScreen() {
 
   // Create a stable set for O(1) lookup
   const selectedIds = useMemo(() => {
+posthog.capture('fn_create_group_l207')
     return new Set(selectedContacts.map(c => c.id));
   }, [selectedContacts]);
 

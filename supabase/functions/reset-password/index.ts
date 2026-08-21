@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Reset Password Edge Function
  * 
@@ -24,6 +26,7 @@ import { verifyResetToken } from '../_shared/token.ts';
 
 // Helper to return JSON response
 function jsonResponse(data: Record<string, unknown>) {
+posthog.capture('fn_jsonresponse')
   return new Response(
     JSON.stringify(data),
     { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -31,6 +34,7 @@ function jsonResponse(data: Record<string, unknown>) {
 }
 
 serve(async (req) => {
+posthog.capture('fn_index_l33')
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });

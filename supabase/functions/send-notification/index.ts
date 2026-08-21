@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Send push notifications via Expo Push Service.
  *
@@ -49,6 +51,7 @@ interface DispatchContext {
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+posthog.capture('fn_jsonresponse')
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -56,6 +59,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
 }
 
 function isAuthorized(req: Request): boolean {
+posthog.capture('fn_isauthorized')
   const webhookSecret = Deno.env.get('NOTIFICATION_WEBHOOK_SECRET');
   if (webhookSecret) {
     return req.headers.get('X-Notification-Webhook-Secret') === webhookSecret;
@@ -67,12 +71,14 @@ function isAuthorized(req: Request): boolean {
 }
 
 function isSendingEnabled(): boolean {
+posthog.capture('fn_issendingenabled')
   const flag = Deno.env.get('NOTIFICATIONS_ENABLED');
   if (flag === 'false' || flag === '0') return false;
   return true;
 }
 
 function getEntityId(payload: SendRequest): string | null {
+posthog.capture('fn_getentityid')
   const params = payload.data?.params;
   if (params && typeof params === 'object' && !Array.isArray(params)) {
     const id = (params as Record<string, unknown>).id;
@@ -88,6 +94,7 @@ function getEntityId(payload: SendRequest): string | null {
 }
 
 function buildDispatchContext(payload: SendRequest, recipientIds: string[]): DispatchContext {
+posthog.capture('fn_builddispatchcontext')
   return {
     event: payload.event,
     entity_id: getEntityId(payload),
@@ -111,6 +118,7 @@ async function recordDispatch(
     error_message?: string;
   } = {},
 ): Promise<string | null> {
+posthog.capture('fn_recorddispatch')
   const { data, error } = await supabase
     .from('notification_dispatches')
     .insert({
@@ -151,6 +159,7 @@ async function recordRecipients(
     error_message?: string;
   }[],
 ): Promise<void> {
+posthog.capture('fn_recordrecipients')
   if (!dispatchId || rows.length === 0) return;
 
   const { error } = await supabase.from('notification_dispatch_recipients').insert(
@@ -181,12 +190,14 @@ async function finishSkipped(
     skip_reason: string;
   }[] = [],
 ): Promise<Response> {
+posthog.capture('fn_finishskipped')
   const dispatchId = await recordDispatch(supabase, ctx, 'skipped', { skip_reason });
   await recordRecipients(supabase, dispatchId, recipientRows);
   return jsonResponse({ skipped: skip_reason, dispatch_id: dispatchId });
 }
 
 serve(async (req) => {
+posthog.capture('fn_index_l189')
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -353,6 +364,7 @@ serve(async (req) => {
       tickets.push(...batchTickets);
 
       slice.forEach((msg, index) => {
+posthog.capture('fn_index_l355')
         const ticket = batchTickets[index];
         if (ticket?.status === 'ok') {
           sentCount += 1;
@@ -407,6 +419,7 @@ async function fetchWithRetry(
   init: RequestInit,
   attempt = 0,
 ): Promise<Response> {
+posthog.capture('fn_fetchwithretry')
   const res = await fetch(url, init);
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= 3) return res;
@@ -421,9 +434,11 @@ async function handleTicketErrors(
   messages: { to: string }[],
   tickets: ExpoTicket[],
 ): Promise<void> {
+posthog.capture('fn_handleticketerrors')
   const staleTokens: string[] = [];
 
   tickets.forEach((ticket, index) => {
+posthog.capture('fn_index_l426')
     if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') {
       staleTokens.push(messages[index]?.to);
     }

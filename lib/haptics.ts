@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Haptic Feedback Utilities
  * 
@@ -14,6 +16,7 @@ const isIOS = Platform.OS === 'ios';
  * Light tap feedback - for button presses, card taps, navigation
  */
 export const hapticLight = () => {
+posthog.capture('fn_hapticlight')
   if (isIOS) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
@@ -23,6 +26,7 @@ export const hapticLight = () => {
  * Medium impact - for confirming actions, selections
  */
 export const hapticMedium = () => {
+posthog.capture('fn_hapticmedium')
   if (isIOS) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }
@@ -32,6 +36,7 @@ export const hapticMedium = () => {
  * Heavy impact - for destructive actions, important confirmations
  */
 export const hapticHeavy = () => {
+posthog.capture('fn_hapticheavy')
   if (isIOS) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
   }
@@ -41,6 +46,7 @@ export const hapticHeavy = () => {
  * Success notification - for completed actions, successful saves
  */
 export const hapticSuccess = () => {
+posthog.capture('fn_hapticsuccess')
   if (isIOS) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }
@@ -50,6 +56,7 @@ export const hapticSuccess = () => {
  * Warning notification - for validation errors, warnings
  */
 export const hapticWarning = () => {
+posthog.capture('fn_hapticwarning')
   if (isIOS) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
   }
@@ -59,6 +66,7 @@ export const hapticWarning = () => {
  * Error notification - for failed operations, errors
  */
 export const hapticError = () => {
+posthog.capture('fn_hapticerror')
   if (isIOS) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
   }
@@ -68,6 +76,7 @@ export const hapticError = () => {
  * Selection changed - for pickers, toggles, selections
  */
 export const hapticSelection = () => {
+posthog.capture('fn_hapticselection')
   if (isIOS) {
     Haptics.selectionAsync();
   }

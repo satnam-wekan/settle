@@ -11,6 +11,7 @@ import { useSync } from '@/contexts/sync-context';
 import { usePlatformChrome } from '@/hooks/use-platform-chrome';
 import { Analytics } from '@/lib/analytics';
 import { ADD_SHEET_EVENTS, NAV_EVENTS } from '@/lib/analytics-events';
+import posthog from 'posthog-react-native'
 
 const TAB_ANALYTICS: Record<string, string> = {
   index: NAV_EVENTS.TAB_HOME_VIEWED,
@@ -19,10 +20,12 @@ const TAB_ANALYTICS: Record<string, string> = {
 };
 
 function TabAnalyticsListener() {
+posthog.capture('fn_tabanalyticslistener')
   const segments = useSegments();
   const lastTab = useRef<string | null>(null);
 
   useEffect(() => {
+posthog.capture('fn_layout_l25')
     if (segments[0] !== '(tabs)') return;
 
     const tab = segments[1] ?? 'index';
@@ -43,6 +46,7 @@ function TabAnalyticsListener() {
 }
 
 export default function TabLayout() {
+posthog.capture('fn_tablayout')
   const { isOnline } = useSync();
   const {
     tabBarBackground,
