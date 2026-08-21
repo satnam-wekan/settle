@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Learn more about light and dark modes:
  * https://docs.expo.dev/guides/color-schemes/
@@ -10,6 +12,7 @@ export function useThemeColor(
   props: { light?: string; dark?: string },
   colorName: keyof typeof Colors.light & keyof typeof Colors.dark
 ) {
+posthog.capture('fn_usethemecolor')
   const theme = useColorScheme() ?? 'light';
   const colorFromProps = props[theme];
 

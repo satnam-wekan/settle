@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Friend Detail Hook
  *
@@ -83,6 +85,7 @@ function mapRpcToTransaction(
   userId: string,
   friendName: string
 ): FriendTransaction {
+posthog.capture('fn_maprpctotransaction')
   const isSettlement = row.type === 'settlement';
   const description =
     isSettlement && row.description === 'They paid' ? `${friendName} paid` : row.description;
@@ -106,6 +109,7 @@ function mapRpcToTransaction(
 }
 
 export function useFriendDetail(friendId: string): UseFriendDetailResult {
+posthog.capture('fn_usefrienddetail')
   const { user } = useAuth();
   const { isOnline } = useSync();
 
@@ -126,6 +130,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
 
   const fetchTransactionBatch = useCallback(
     async (cursor: { created_at: string; id: string } | null) => {
+posthog.capture('fn_use_friend_detail_l128')
       if (!user || !friendId) return [];
 
       const { data, error: rpcError } = await supabase.rpc('get_friend_transactions', {
@@ -147,6 +152,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
   );
 
   const fetchFriendDetail = useCallback(async () => {
+posthog.capture('fn_use_friend_detail_l149')
     if (!user || !friendId) {
       setIsLoading(false);
       return;
@@ -225,6 +231,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
 
       const groupMap = new Map<string, { name: string; currency: string; type: string; image_url: string | null }>();
       allGroups?.forEach((g) => {
+posthog.capture('fn_use_friend_detail_l227')
         groupMap.set(g.id, { name: g.name, currency: g.currency, type: g.type || 'group', image_url: g.image_url ?? null });
       });
 
@@ -258,6 +265,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
       );
 
       expenses?.forEach((expense) => {
+posthog.capture('fn_use_friend_detail_l260')
         const splits = expense.expense_splits as { user_id: string; amount: number }[];
         const mySplit = splits.find((s) => s.user_id === user.id);
         const friendSplit = splits.find((s) => s.user_id === friendId);
@@ -282,6 +290,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
       });
 
       (settlements || []).forEach((s) => {
+posthog.capture('fn_use_friend_detail_l284')
         const iPayedThem = s.paid_by === user.id;
         if (s.group_id) {
           const gd = groupBalanceMap.get(s.group_id);
@@ -393,6 +402,7 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
   }, [user, friendId, isOnline, fetchTransactionBatch]);
 
   const loadOlderPhase = useCallback(async () => {
+posthog.capture('fn_use_friend_detail_l395')
     if (!user || !friendId || isLoadingOlder || !phaseCursor) return;
 
     setIsLoadingOlder(true);
@@ -456,12 +466,14 @@ export function useFriendDetail(friendId: string): UseFriendDetailResult {
   ]);
 
   const promoteCurrentPhase = useCallback(() => {
+posthog.capture('fn_use_friend_detail_l458')
     if (currentPhase.length === 0) return;
     setOlderPhases([currentPhase]);
     setCurrentPhase([]);
   }, [currentPhase]);
 
   useEffect(() => {
+posthog.capture('fn_use_friend_detail_l464')
     fetchFriendDetail();
   }, [fetchFriendDetail]);
 

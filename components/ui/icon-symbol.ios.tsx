@@ -4,6 +4,7 @@ import { StyleProp, ViewStyle } from 'react-native';
 import type { IconSymbolName } from '@/components/ui/icon-symbol-mapping';
 
 export type { IconSymbolName } from '@/components/ui/icon-symbol-mapping';
+import posthog from 'posthog-react-native'
 
 export function IconSymbol({
   name,
@@ -18,6 +19,7 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
+posthog.capture('fn_iconsymbol')
   return (
     <SymbolView
       weight={weight}

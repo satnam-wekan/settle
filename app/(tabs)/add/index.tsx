@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Add tab — stay on this screen to search, then pick a person/group for add-expense.
  * iOS: nested stack + headerSearchBarOptions integrates with NativeTabs role="search".
@@ -17,6 +19,7 @@ import { useTabBarOffset } from '@/hooks/use-tab-bar-offset';
 const isAndroid = Platform.OS === 'android';
 
 export default function AddSearchTabScreen() {
+posthog.capture('fn_addsearchtabscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { contentPaddingBottom } = useTabBarOffset();

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { colors } from '@/constants/colors';
+import posthog from 'posthog-react-native'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +55,7 @@ const getAvatarColor = (name: string) =>
  *   groupImageUri → squircle, people-icon fallback (for forms before a group exists)
  */
 export function Avatar(props: AvatarProps) {
+posthog.capture('fn_avatar')
   const {
     size = 44,
     mode = 'default',

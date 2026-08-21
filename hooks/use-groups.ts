@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Groups Hook
  * 
@@ -18,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 async function fetchGroups(userId: string): Promise<GroupListItem[]> {
+posthog.capture('fn_fetchgroups')
   // Get groups user is member of
   const { data: memberData, error: memberError } = await supabase
     .from('group_members')
@@ -55,11 +58,13 @@ async function fetchGroups(userId: string): Promise<GroupListItem[]> {
 
   const memberCounts: Record<string, number> = {};
   allMembers?.forEach((m) => {
+posthog.capture('fn_use_groups_l57')
     memberCounts[m.group_id] = (memberCounts[m.group_id] || 0) + 1;
   });
 
   // Calculate balances using the database function
   const balancePromises = groupIds.map(async (groupId) => {
+posthog.capture('fn_use_groups_l62')
     const { data: balanceData } = await supabase
       .from('group_balances')
       .select('*')
@@ -80,6 +85,7 @@ async function fetchGroups(userId: string): Promise<GroupListItem[]> {
   const balances = await Promise.all(balancePromises);
   const balanceMap: Record<string, number> = {};
   balances.forEach(({ groupId, balance }) => {
+posthog.capture('fn_use_groups_l82')
     balanceMap[groupId] = balance;
   });
 
@@ -95,6 +101,7 @@ async function fetchGroups(userId: string): Promise<GroupListItem[]> {
 
   const latestCheckpointMap: Record<string, string> = {};
   checkpointResult.data?.forEach((cp) => {
+posthog.capture('fn_use_groups_l97')
     if (!latestCheckpointMap[cp.group_id]) {
       latestCheckpointMap[cp.group_id] = cp.created_at;
     }
@@ -102,11 +109,13 @@ async function fetchGroups(userId: string): Promise<GroupListItem[]> {
 
   const activeStatusMap: Record<string, boolean> = {};
   (activeStatusResult.data || []).forEach((row: { group_id: string; is_active: boolean }) => {
+posthog.capture('fn_use_groups_l104')
     activeStatusMap[row.group_id] = row.is_active;
   });
 
   // Transform to GroupListItem — last_activity = greatest(updated_at, latest checkpoint)
   const groupsList: GroupListItem[] = (groupsData || []).map((g) => {
+posthog.capture('fn_use_groups_l109')
     const groupUpdated    = g.updated_at;
     const latestCheckpoint = latestCheckpointMap[g.id];
     const lastActivity    =
@@ -139,6 +148,7 @@ interface UseGroupsResult {
 }
 
 export function useGroups(): UseGroupsResult {
+posthog.capture('fn_usegroups')
   const { user } = useAuth();
   const { isOnline } = useSync();
   const queryClient = useQueryClient();
@@ -148,6 +158,7 @@ export function useGroups(): UseGroupsResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.groups,
     queryFn: async () => {
+posthog.capture('fn_queryfn')
       if (!isOnline) {
         // First try cached transformed list (has full data with balances)
         const cachedList = await cache.getGroupsList<GroupListItem>();
@@ -194,6 +205,7 @@ export function useGroups(): UseGroupsResult {
   // Mutation for creating groups
   const createGroupMutation = useMutation({
     mutationFn: async (formData: GroupFormData): Promise<string | null> => {
+posthog.capture('fn_mutationfn')
       if (!user) return null;
 
       // Verify session is active
@@ -223,6 +235,7 @@ export function useGroups(): UseGroupsResult {
         if (formData.members.length > 0) {
           // Normalize all phone numbers first
           const membersWithNormalizedPhone = formData.members.map(m => {
+posthog.capture('fn_use_groups_l225')
             const sanitized = formatPhoneNumber(m.phone);
             const normalizedPhone = sanitized.startsWith('+') ? sanitized : `+91${sanitized.replace(/^0/, '')}`;
             return { ...m, normalizedPhone };
@@ -323,21 +336,25 @@ export function useGroups(): UseGroupsResult {
       }
     },
     onSuccess: () => {
+posthog.capture('fn_onsuccess')
       // Invalidate queries to refetch fresh data
       queryClient.invalidateQueries({ queryKey: queryKeys.groups });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends });
     },
     onError: (err) => {
+posthog.capture('fn_onerror')
       setMutationError(err instanceof Error ? err.message : 'Failed to create group');
     },
   });
 
   const createGroup = async (data: GroupFormData): Promise<string | null> => {
+posthog.capture('fn_creategroup')
     setMutationError(null);
     return createGroupMutation.mutateAsync(data);
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

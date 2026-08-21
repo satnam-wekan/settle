@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * EmptyState Component
  * 
@@ -35,6 +37,7 @@ export function EmptyState({
   onAction,
   compact = false,
 }: EmptyStateProps) {
+posthog.capture('fn_emptystate')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   

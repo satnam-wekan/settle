@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Platform chrome tokens — backgrounds, surfaces, and nav colors for native shell.
  *
@@ -23,6 +25,7 @@ export type PlatformChrome = {
 };
 
 export function getPlatformChrome(isDark: boolean): PlatformChrome {
+posthog.capture('fn_getplatformchrome')
   return {
     background: isDark ? platform.background.dark : platform.background.light,
     surface: isDark ? platform.surface.dark : platform.surface.light,
@@ -37,15 +40,18 @@ export function getPlatformChrome(isDark: boolean): PlatformChrome {
 
 /** Whether native chrome needs explicit colors (vs system liquid glass on iOS). */
 export function shouldUseExplicitNativeChrome(themeMode: ThemeMode): boolean {
+posthog.capture('fn_shoulduseexplicitnativechrome')
   return Platform.OS === 'android' || themeMode !== 'system';
 }
 
 /** iOS tab bar material when user overrides system appearance. */
 export function getIosTabBarBlurEffect(isDark: boolean): 'systemChromeMaterialDark' | 'systemChromeMaterialLight' {
+posthog.capture('fn_getiostabbarblureffect')
   return isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight';
 }
 
 export function getNavigationTheme(scheme: ColorScheme): Theme {
+posthog.capture('fn_getnavigationtheme')
   const isDark = scheme === 'dark';
   const chrome = getPlatformChrome(isDark);
   const base = isDark ? DarkTheme : DefaultTheme;

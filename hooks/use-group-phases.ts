@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Group Phases Hook
  *
@@ -72,6 +74,7 @@ export interface UseGroupPhasesResult {
 // ─── Fetchers ─────────────────────────────────────────────────────────────────
 
 async function fetchCheckpoints(groupId: string): Promise<GroupCheckpoint[]> {
+posthog.capture('fn_fetchcheckpoints')
   const { data, error } = await supabase
     .from('group_checkpoints')
     .select('id, group_id, created_by, created_at, creator:created_by(name)')
@@ -99,6 +102,7 @@ async function fetchPhaseBalances(
   groupId: string,
   afterTs: string | null
 ): Promise<GroupMemberBalance[]> {
+posthog.capture('fn_fetchphasebalances')
   const { data, error } = await supabase.rpc('get_group_phase_balances', {
     p_group_id: groupId,
     p_after_ts: afterTs,
@@ -133,6 +137,7 @@ async function fetchPhaseBalances(
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResult {
+posthog.capture('fn_usegroupphases')
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -181,6 +186,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
   // ── Phase splitting ───────────────────────────────────────────────────────
   // expenses is now GroupTabExpenseItem[] (expense | group with itemType)
   const { currentPhaseExpenses, allOlderPhases } = useMemo(() => {
+posthog.capture('fn_use_group_phases_l183')
     if (checkpoints.length === 0) {
       return { currentPhaseExpenses: expenses, allOlderPhases: [] };
     }
@@ -192,6 +198,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
     );
 
     const older: OlderPhase[] = checkpoints.map((checkpoint, i) => {
+posthog.capture('fn_use_group_phases_l194')
       const checkpointTs = new Date(checkpoint.created_at).getTime();
       const prevCheckpointTs = checkpoints[i + 1]
         ? new Date(checkpoints[i + 1].created_at).getTime()
@@ -200,6 +207,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
       return {
         checkpoint,
         expenses: expenses.filter((e) => {
+posthog.capture('fn_use_group_phases_l202')
           const eTs = new Date(e.created_at).getTime();
           return eTs <= checkpointTs && eTs > prevCheckpointTs;
         }),
@@ -217,11 +225,13 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
   const hasMoreOlderPhases = loadedOlderCount < allOlderPhases.length;
 
   const loadOlderPhase = useCallback(() => {
+posthog.capture('fn_use_group_phases_l219')
     setLoadedOlderCount((prev) => Math.min(prev + 1, allOlderPhases.length));
   }, [allOlderPhases.length]);
 
   // ── Flat activity list for FlatList ───────────────────────────────────────
   const activityData = useMemo((): ActivityListItem[] => {
+posthog.capture('fn_use_group_phases_l224')
     const items: ActivityListItem[] = currentPhaseExpenses.map((e) =>
       e.itemType === 'group'
         ? { kind: 'group' as const, data: e }
@@ -277,6 +287,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
 
   // ── Mutations ─────────────────────────────────────────────────────────────
   const invalidateAll = useCallback(() => {
+posthog.capture('fn_use_group_phases_l279')
     queryClient.invalidateQueries({ queryKey: queryKeys.checkpoints(groupId || '') });
     // Phase balances depend on the latest checkpoint timestamp — invalidate the current key
     queryClient.invalidateQueries({
@@ -287,6 +298,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
 
   const addCheckpointMutation = useMutation({
     mutationFn: async () => {
+posthog.capture('fn_mutationfn')
       if (!groupId || !user) throw new Error('No group or user');
       const { error } = await supabase
         .from('group_checkpoints')
@@ -294,6 +306,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
       if (error) throw error;
     },
     onSuccess: () => {
+posthog.capture('fn_onsuccess')
       invalidateAll();
       setLoadedOlderCount(0); // collapse revealed older phases on new checkpoint
     },
@@ -301,6 +314,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
 
   const removeCheckpointMutation = useMutation({
     mutationFn: async (checkpointId: string) => {
+posthog.capture('fn_mutationfn_l303')
       const { error } = await supabase
         .from('group_checkpoints')
         .delete()
@@ -311,6 +325,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
   });
 
   const addCheckpoint = async (): Promise<boolean> => {
+posthog.capture('fn_addcheckpoint')
     try {
       await addCheckpointMutation.mutateAsync();
       return true;
@@ -320,6 +335,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
   };
 
   const removeCheckpoint = async (checkpointId: string): Promise<boolean> => {
+posthog.capture('fn_removecheckpoint')
     try {
       await removeCheckpointMutation.mutateAsync(checkpointId);
       return true;
@@ -329,6 +345,7 @@ export function useGroupPhases(groupId: string | undefined): UseGroupPhasesResul
   };
 
   const refresh = useCallback(async () => {
+posthog.capture('fn_use_group_phases_l331')
     await Promise.all([refreshExpenses(), refetchCheckpoints(), refetchBalances()]);
   }, [refreshExpenses, refetchCheckpoints, refetchBalances]);
 
