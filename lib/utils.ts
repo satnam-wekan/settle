@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Utility functions
  */
@@ -8,6 +10,7 @@
  * Example: "0798 123 456" -> "0798123456"
  */
 export const formatPhoneNumber = (phone: string): string => {
+posthog.capture('fn_formatphonenumber')
     if (!phone) return '';
 
     const hasPlus = phone.trim().startsWith('+');
@@ -22,6 +25,7 @@ export const formatPhoneNumber = (phone: string): string => {
  * Example: formatCurrency(1000, 'USD') -> "$1,000"
  */
 export const formatCurrency = (amount: number, currency: string = 'INR'): string => {
+posthog.capture('fn_formatcurrency')
     const symbols: Record<string, string> = {
         INR: '₹',
         USD: '$',
@@ -42,6 +46,7 @@ export const formatCurrency = (amount: number, currency: string = 'INR'): string
  * Example: formatDistanceToNow(new Date(Date.now() - 3600000)) -> "1 hour ago"
  */
 export const formatDistanceToNow = (date: Date | string): string => {
+posthog.capture('fn_formatdistancetonow')
     const now = new Date();
     const then = typeof date === 'string' ? new Date(date) : date;
     const diffMs = now.getTime() - then.getTime();

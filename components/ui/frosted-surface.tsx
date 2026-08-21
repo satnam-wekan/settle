@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Platform-native frosted / surface material.
  *
@@ -40,6 +42,7 @@ export function FrostedSurface({
   blurIntensity = 75,
   pointerEvents,
 }: FrostedSurfaceProps) {
+posthog.capture('fn_frostedsurface')
   const surfaceColor = isDark ? platform.surface.dark : platform.surface.light;
   const androidElevation = variant === 'elevated' ? elevation : 0;
 

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Sign Up Screen - Step 1
  * 
@@ -31,6 +33,7 @@ import { Analytics } from '@/lib/analytics';
 import { AUTH_EVENTS } from '@/lib/analytics-events';
 
 export default function SignUpScreen() {
+posthog.capture('fn_signupscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 
@@ -46,11 +49,13 @@ export default function SignUpScreen() {
 
   // Track screen view and sign up started
   useEffect(() => {
+posthog.capture('fn_sign_up_l48')
     Analytics.trackScreen('sign_up');
     Analytics.track(AUTH_EVENTS.SIGN_UP_STARTED);
   }, []);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     const newErrors: Record<string, string> = {};
 
     if (!name.trim()) {
@@ -70,6 +75,7 @@ export default function SignUpScreen() {
   };
 
   const handleGetOtp = async () => {
+posthog.capture('fn_handlegetotp')
     if (!validateForm()) return;
 
     setIsLoading(true);

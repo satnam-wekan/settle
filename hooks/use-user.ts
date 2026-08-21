@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * User Hook
  * 
@@ -21,6 +23,7 @@ interface UseUserResult {
 }
 
 export function useUser(): UseUserResult {
+posthog.capture('fn_useuser')
   const { user: authUser } = useAuth();
   const { isOnline } = useSync();
   
@@ -29,6 +32,7 @@ export function useUser(): UseUserResult {
   const [error, setError] = useState<string | null>(null);
 
   const fetchUser = useCallback(async () => {
+posthog.capture('fn_use_user_l31')
     if (!authUser) {
       setUser(null);
       setIsLoading(false);
@@ -70,6 +74,7 @@ export function useUser(): UseUserResult {
   }, [authUser, isOnline]);
 
   const updateUser = useCallback(async (updates: DbUserUpdate): Promise<boolean> => {
+posthog.capture('fn_use_user_l72')
     if (!authUser || !user) return false;
 
     // Optimistic update
@@ -103,6 +108,7 @@ export function useUser(): UseUserResult {
   }, [authUser, user, isOnline, fetchUser]);
 
   useEffect(() => {
+posthog.capture('fn_use_user_l105')
     fetchUser();
   }, [fetchUser]);
 

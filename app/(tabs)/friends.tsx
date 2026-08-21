@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Friends Screen
  * 
@@ -39,6 +41,7 @@ import { CURRENCIES } from '@/types/database';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function FriendsScreen() {
+posthog.capture('fn_friendsscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { friends, isLoading, error, refresh } = useFriends();
@@ -55,6 +58,7 @@ export default function FriendsScreen() {
 
   // Filter friends based on active filter
   const displayedFriends = useMemo(() => {
+posthog.capture('fn_friends_l57')
     switch (activeFilter) {
       case 'all':         return friends;
       case 'outstanding': return friends.filter((f) => f.total_balance !== 0);
@@ -65,6 +69,7 @@ export default function FriendsScreen() {
   }, [friends, activeFilter]);
 
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+posthog.capture('fn_friends_l67')
     const y = e.nativeEvent.contentOffset.y;
     const dy = y - lastScrollY.current;
     lastScrollY.current = y;
@@ -79,6 +84,7 @@ export default function FriendsScreen() {
   const cardBg = isDark ? colors.gray[800] : colors.white;
 
   const onRefresh = useCallback(async () => {
+posthog.capture('fn_friends_l81')
     setRefreshing(true);
     await refresh();
     setRefreshing(false);
@@ -87,6 +93,7 @@ export default function FriendsScreen() {
   // Refetch when screen comes into focus (e.g., after adding expense)
   useFocusEffect(
     useCallback(() => {
+posthog.capture('fn_friends_l89')
       if (isOnline) {
         refresh();
       }
@@ -94,6 +101,7 @@ export default function FriendsScreen() {
   );
 
   const handleFriendPress = (friend: Friend) => {
+posthog.capture('fn_handlefriendpress')
     hapticLight();
     router.push({
       pathname: '/friend/[id]',
@@ -102,6 +110,7 @@ export default function FriendsScreen() {
   };
 
   const handleAddExpense = (friend: Friend) => {
+posthog.capture('fn_handleaddexpense')
     // Block ALL offline - view-only mode
     if (!isOnline) {
       hapticWarning();
@@ -116,18 +125,21 @@ export default function FriendsScreen() {
   };
 
   const formatBalance = (balance: number, currency: string) => {
+posthog.capture('fn_formatbalance')
     const currencyInfo = CURRENCIES[currency as keyof typeof CURRENCIES] || CURRENCIES.INR;
     const absBalance = Math.abs(balance).toFixed(2);
     return `${currencyInfo.symbol}${absBalance}`;
   };
 
   const getBalanceColor = (balance: number) => {
+posthog.capture('fn_getbalancecolor')
     if (balance > 0) return colors.success;
     if (balance < 0) return colors.error;
     return secondaryTextColor;
   };
 
   const getBalanceText = (balance: number) => {
+posthog.capture('fn_getbalancetext')
     if (balance > 0) return 'owes you';
     if (balance < 0) return 'you owe';
     return 'settled up';
@@ -135,6 +147,7 @@ export default function FriendsScreen() {
 
 
   const renderFriendCard = ({ item, index }: { item: Friend; index: number }) => {
+posthog.capture('fn_renderfriendcard')
     const balance = item.total_balance;
     const balanceColor = getBalanceColor(balance);
 
@@ -220,6 +233,7 @@ export default function FriendsScreen() {
   };
 
   const renderEmptyState = () => {
+posthog.capture('fn_renderemptystate')
     const hasNoFriendsAtAll = friends.length === 0;
     const msg = hasNoFriendsAtAll
       ? FILTER_EMPTY_MESSAGES.all
@@ -241,6 +255,7 @@ export default function FriendsScreen() {
             {...(hasNoFriendsAtAll ? {
               actionLabel: 'Add Expense',
               onAction: () => {
+posthog.capture('fn_onaction')
                 hapticLight();
                 router.push('/(tabs)/add');
               },
