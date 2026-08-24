@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Single Expense Hook
  * 
@@ -24,6 +26,7 @@ import type {
 import { useState, useEffect } from 'react';
 
 async function fetchExpenseData(expenseId: string): Promise<Expense> {
+posthog.capture('fn_fetchexpensedata')
   // Fetch expense with relations
   const { data: expenseData, error: expenseError } = await supabase
     .from('expenses')
@@ -76,6 +79,7 @@ interface UseExpenseResult {
 }
 
 export function useExpense(expenseId: string | undefined): UseExpenseResult {
+posthog.capture('fn_useexpense')
   const { user } = useAuth();
   const { isOnline, canEditItem, refreshPendingItems } = useSync();
   const queryClient = useQueryClient();
@@ -87,6 +91,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
 
   // Load pending expense if needed
   useEffect(() => {
+posthog.capture('fn_use_expense_l89')
     if (isPending && expenseId) {
       pendingExpenses.get(expenseId).then(setPendingExpense);
     }
@@ -127,6 +132,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
 
   // Helper to invalidate related queries
   const invalidateQueries = (groupId?: string) => {
+posthog.capture('fn_invalidatequeries')
     queryClient.invalidateQueries({ queryKey: ['expense', expenseId] });
     if (groupId) {
       queryClient.invalidateQueries({ queryKey: queryKeys.expenses(groupId) });
@@ -143,6 +149,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
       updates: DbExpenseUpdate; 
       newSplits?: { user_id: string; amount: number }[] 
     }) => {
+posthog.capture('fn_mutationfn')
       if (!expenseId || !expense) throw new Error('No expense');
 
       // Handle pending expense update
@@ -203,9 +210,11 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
       return data.group_id;
     },
     onSuccess: (groupId) => {
+posthog.capture('fn_onsuccess')
       invalidateQueries(groupId);
     },
     onError: (err) => {
+posthog.capture('fn_onerror')
       setMutationError(err instanceof Error ? err.message : 'Failed to update expense');
     },
   });
@@ -213,6 +222,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
   // Delete expense mutation
   const deleteExpenseMutation = useMutation({
     mutationFn: async () => {
+posthog.capture('fn_mutationfn_l215')
       if (!expenseId) throw new Error('No expense ID');
 
       const groupId = expense?.group_id;
@@ -242,6 +252,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
       return groupId;
     },
     onSuccess: (groupId) => {
+posthog.capture('fn_onsuccess_l244')
       // Remove expense from cache
       queryClient.removeQueries({ queryKey: ['expense', expenseId] });
       if (groupId) {
@@ -253,6 +264,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
       queryClient.invalidateQueries({ queryKey: queryKeys.recentActivity });
     },
     onError: (err) => {
+posthog.capture('fn_onerror_l255')
       setMutationError(err instanceof Error ? err.message : 'Failed to delete expense');
     },
   });
@@ -261,6 +273,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
     updates: DbExpenseUpdate,
     newSplits?: { user_id: string; amount: number }[]
   ): Promise<boolean> => {
+posthog.capture('fn_updateexpense')
     setMutationError(null);
     try {
       await updateExpenseMutation.mutateAsync({ updates, newSplits });
@@ -271,6 +284,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
   };
 
   const deleteExpense = async (): Promise<boolean> => {
+posthog.capture('fn_deleteexpense')
     setMutationError(null);
     try {
       await deleteExpenseMutation.mutateAsync();
@@ -281,6 +295,7 @@ export function useExpense(expenseId: string | undefined): UseExpenseResult {
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

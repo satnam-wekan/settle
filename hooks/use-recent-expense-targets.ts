@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Recents tiering for the global add-expense sheet.
  *
@@ -43,26 +45,31 @@ interface UseRecentExpenseTargetsOptions {
 }
 
 export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions = {}) {
+posthog.capture('fn_userecentexpensetargets')
   const enabled = options.enabled ?? true;
   const { friends } = useFriends();
   const { groups } = useGroups();
   const [recentTargets, setRecentTargets] = useState<RecentExpenseTarget[]>([]);
 
   useEffect(() => {
+posthog.capture('fn_use_recent_expense_targets_l51')
     if (!enabled) return;
 
     let cancelled = false;
     cache.getRecentExpenseTargets<RecentExpenseTarget>().then(stored => {
+posthog.capture('fn_use_recent_expense_targets_l55')
       if (!cancelled) setRecentTargets(stored);
     });
 
     return () => {
+posthog.capture('fn_use_recent_expense_targets_l59')
       cancelled = true;
     };
   }, [enabled]);
 
   const recordRecentTarget = useCallback(
     async (target: Pick<RecentExpenseTarget, 'type' | 'id' | 'name'>) => {
+posthog.capture('fn_use_recent_expense_targets_l65')
       if (!enabled) return;
 
       const entry: RecentExpenseTarget = {
@@ -71,6 +78,7 @@ export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions 
       };
 
       setRecentTargets(current => {
+posthog.capture('fn_use_recent_expense_targets_l73')
         const deduped = current.filter(
           item => !(item.type === entry.type && item.id === entry.id)
         );
@@ -83,6 +91,7 @@ export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions 
   );
 
   const outstandingFriends = useMemo(() => {
+posthog.capture('fn_use_recent_expense_targets_l85')
     if (!enabled) return [] as Friend[];
 
     return friends
@@ -91,6 +100,7 @@ export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions 
   }, [enabled, friends]);
 
   const outstandingGroups = useMemo(() => {
+posthog.capture('fn_use_recent_expense_targets_l93')
     if (!enabled) return [] as GroupListItem[];
 
     return groups
@@ -99,6 +109,7 @@ export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions 
   }, [enabled, groups]);
 
   const outstandingTargets = useMemo<OutstandingTarget[]>(() => {
+posthog.capture('fn_use_recent_expense_targets_l101')
     if (!enabled) return [];
 
     const combined: OutstandingTarget[] = [
@@ -120,6 +131,7 @@ export function useRecentExpenseTargets(options: UseRecentExpenseTargetsOptions 
   }, [enabled, outstandingFriends, outstandingGroups]);
 
   const visibleRecentTargets = useMemo(() => {
+posthog.capture('fn_use_recent_expense_targets_l122')
     if (!enabled) return [] as RecentExpenseTarget[];
     return recentTargets.slice(0, MAX_RECENT_EXPENSE_TARGETS);
   }, [enabled, recentTargets]);

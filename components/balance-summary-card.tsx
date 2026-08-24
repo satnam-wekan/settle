@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Home balance summary — frosted card with net balance, sub-stats, and settle pill.
  */
@@ -37,6 +39,7 @@ export function BalanceSummaryCard({
   onSettleUp,
   animationDelay = 150,
 }: BalanceSummaryCardProps) {
+posthog.capture('fn_balancesummarycard')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { isOnline } = useSync();
@@ -57,6 +60,7 @@ export function BalanceSummaryCard({
   const hasOutstanding = totalOwed > 0 || totalOwing > 0;
 
   const handleSettlePress = () => {
+posthog.capture('fn_handlesettlepress')
     if (!isOnline) {
       hapticWarning();
       showOfflineAlert('Settling up requires an internet connection.');

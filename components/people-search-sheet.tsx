@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * PeopleSearchSheet
  *
@@ -59,6 +61,7 @@ type ListItem =
   | OutstandingGroupListItem;
 
 function friendToEnrichedContact(friend: Friend): EnrichedContact {
+posthog.capture('fn_friendtoenrichedcontact')
   return {
     id: friend.user.id,
     name: friend.user.name,
@@ -70,6 +73,7 @@ function friendToEnrichedContact(friend: Friend): EnrichedContact {
 }
 
 function groupListItemToSearchGroup(group: GroupListItem): SearchResultGroup {
+posthog.capture('fn_grouplistitemtosearchgroup')
   return {
     type: 'group',
     id: group.id,
@@ -80,6 +84,7 @@ function groupListItemToSearchGroup(group: GroupListItem): SearchResultGroup {
 }
 
 function getBalanceLabel(balance: number): { text: string; color: string } {
+posthog.capture('fn_getbalancelabel')
   if (balance > 0) {
     return {
       text: `you get back ${formatCurrency(balance)}`,
@@ -148,6 +153,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     },
     ref
   ) => {
+posthog.capture('fn_people_search_sheet_l131')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
     const snapPoints = useMemo(() => ['90%'], []);
@@ -163,11 +169,13 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     const { friends } = useFriends();
 
     useEffect(() => {
+posthog.capture('fn_people_search_sheet_l165')
       loadInitialData();
     }, [loadInitialData]);
 
     const handleGroupPress = useCallback(
       (group: SearchResultGroup) => {
+posthog.capture('fn_people_search_sheet_l170')
         if (showRecentsTier) {
           recordRecentTarget?.({ type: 'group', id: group.id, name: group.name });
         }
@@ -178,6 +186,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const handleContactPress = useCallback(
       (contact: EnrichedContact) => {
+posthog.capture('fn_people_search_sheet_l180')
         onContactSelect(contact);
       },
       [onContactSelect]
@@ -185,6 +194,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const handleRecentPress = useCallback(
       (target: RecentExpenseTarget) => {
+posthog.capture('fn_people_search_sheet_l187')
         if (target.type === 'group') {
           const group = groups.find(item => item.id === target.id);
           if (group) {
@@ -222,6 +232,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     // ── Filtered list ─────────────────────────────────────────────────────────
 
     const listItems = useMemo<ListItem[]>(() => {
+posthog.capture('fn_people_search_sheet_l224')
       const q = searchQuery.trim().toLowerCase();
 
       if (showRecentsTier && !q) {
@@ -235,6 +246,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
         if (outstandingTargets.length > 0) {
           items.push({ _type: 'sectionHeader', label: 'Outstanding' });
           outstandingTargets.forEach(target => {
+posthog.capture('fn_people_search_sheet_l237')
             if (target.kind === 'friend') {
               items.push({ _type: 'outstandingFriend', data: target.friend });
             } else {
@@ -297,12 +309,14 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     // ── Handlers ──────────────────────────────────────────────────────────────
 
     const handleSheetClose = useCallback(() => {
+posthog.capture('fn_people_search_sheet_l299')
       setSearchQuery('');
       setShouldFocusSearch(false);
       onClose?.();
     }, [onClose]);
 
     const handleDonePress = useCallback(() => {
+posthog.capture('fn_people_search_sheet_l305')
       onDone?.();
       (ref as React.RefObject<BottomSheet>)?.current?.close();
     }, [onDone, ref]);
@@ -341,6 +355,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderOutstandingFriendRow = useCallback(
       (friend: Friend) => {
+posthog.capture('fn_people_search_sheet_l343')
         const balance = getBalanceLabel(friend.total_balance);
 
         return (
@@ -364,6 +379,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderOutstandingGroupRow = useCallback(
       (group: GroupListItem) => {
+posthog.capture('fn_people_search_sheet_l366')
         const balance = getBalanceLabel(group.your_balance);
         const searchGroup = groupListItemToSearchGroup(group);
 
@@ -415,6 +431,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderContactRow = useCallback(
       (contact: EnrichedContact) => {
+posthog.capture('fn_people_search_sheet_l417')
         const isSelected = selectedIds?.has(contact.id) ?? false;
         const isMultiSelect = selectedIds !== undefined;
         const label = contact.phoneLabel
@@ -454,6 +471,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderItem = useCallback(
       ({ item, index }: { item: ListItem; index: number }) => {
+posthog.capture('fn_people_search_sheet_l456')
         if (item._type === 'sectionHeader') return renderSectionHeader(item.label);
         const delay = Math.min(index * 45, 280);
         let row: ReactNode;
@@ -494,6 +512,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     );
 
     const keyExtractor = useCallback((item: ListItem, index: number) => {
+posthog.capture('fn_people_search_sheet_l496')
       if (item._type === 'sectionHeader') return `header-${item.label}-${index}`;
       if (item._type === 'group') return `group-${item.data.id}`;
       if (item._type === 'outstandingFriend') return `outstanding-friend-${item.data.user.id}`;
@@ -504,6 +523,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const handleSheetIndexChange = useCallback(
       (index: number) => {
+posthog.capture('fn_people_search_sheet_l506')
         if (index >= 0 && autoFocusSearch) {
           setShouldFocusSearch(true);
         } else {
@@ -530,6 +550,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
         onClose={handleSheetClose}
         onChange={handleSheetIndexChange}
         onAnimate={(fromIndex, toIndex) => {
+posthog.capture('fn_people_search_sheet_l532')
           if (toIndex === -1) onStartClose?.();
         }}
       >

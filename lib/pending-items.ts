@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Pending Items Manager
  * 
@@ -50,16 +52,19 @@ export interface PendingSettlement {
 
 export const pendingExpenses = {
   async getAll(): Promise<PendingExpense[]> {
+posthog.capture('fn_getall')
     const items = await storage.get<PendingExpense[]>(STORAGE_KEYS.PENDING_EXPENSES);
     return items ?? [];
   },
 
   async getByGroup(groupId: string): Promise<PendingExpense[]> {
+posthog.capture('fn_getbygroup')
     const items = await this.getAll();
     return items.filter((item) => item.group_id === groupId);
   },
 
   async add(expense: PendingExpense): Promise<void> {
+posthog.capture('fn_add')
     const items = await this.getAll();
     items.push(expense);
     await storage.set(STORAGE_KEYS.PENDING_EXPENSES, items);
@@ -67,6 +72,7 @@ export const pendingExpenses = {
   },
 
   async update(id: string, updates: Partial<PendingExpense>): Promise<boolean> {
+posthog.capture('fn_update')
     const items = await this.getAll();
     const index = items.findIndex((item) => item.id === id);
     if (index === -1) return false;
@@ -78,6 +84,7 @@ export const pendingExpenses = {
   },
 
   async remove(id: string): Promise<boolean> {
+posthog.capture('fn_remove')
     const items = await this.getAll();
     const filtered = items.filter((item) => item.id !== id);
     if (filtered.length === items.length) return false;
@@ -88,6 +95,7 @@ export const pendingExpenses = {
   },
 
   async removeBySyncActionId(syncActionId: string): Promise<boolean> {
+posthog.capture('fn_removebysyncactionid')
     const items = await this.getAll();
     const filtered = items.filter((item) => item.syncActionId !== syncActionId);
     if (filtered.length === items.length) return false;
@@ -98,11 +106,13 @@ export const pendingExpenses = {
   },
 
   async get(id: string): Promise<PendingExpense | null> {
+posthog.capture('fn_get')
     const items = await this.getAll();
     return items.find((item) => item.id === id) ?? null;
   },
 
   async clear(): Promise<void> {
+posthog.capture('fn_clear')
     await storage.set(STORAGE_KEYS.PENDING_EXPENSES, []);
     console.log('[PendingItems] Cleared all pending expenses');
   },
@@ -114,16 +124,19 @@ export const pendingExpenses = {
 
 export const pendingSettlements = {
   async getAll(): Promise<PendingSettlement[]> {
+posthog.capture('fn_getall_l116')
     const items = await storage.get<PendingSettlement[]>(STORAGE_KEYS.PENDING_SETTLEMENTS);
     return items ?? [];
   },
 
   async getByGroup(groupId: string | null): Promise<PendingSettlement[]> {
+posthog.capture('fn_getbygroup_l121')
     const items = await this.getAll();
     return items.filter((item) => item.group_id === groupId);
   },
 
   async getByUsers(userId1: string, userId2: string): Promise<PendingSettlement[]> {
+posthog.capture('fn_getbyusers')
     const items = await this.getAll();
     return items.filter(
       (item) =>
@@ -133,6 +146,7 @@ export const pendingSettlements = {
   },
 
   async add(settlement: PendingSettlement): Promise<void> {
+posthog.capture('fn_add_l135')
     const items = await this.getAll();
     items.push(settlement);
     await storage.set(STORAGE_KEYS.PENDING_SETTLEMENTS, items);
@@ -140,6 +154,7 @@ export const pendingSettlements = {
   },
 
   async remove(id: string): Promise<boolean> {
+posthog.capture('fn_remove_l142')
     const items = await this.getAll();
     const filtered = items.filter((item) => item.id !== id);
     if (filtered.length === items.length) return false;
@@ -150,6 +165,7 @@ export const pendingSettlements = {
   },
 
   async removeBySyncActionId(syncActionId: string): Promise<boolean> {
+posthog.capture('fn_removebysyncactionid_l152')
     const items = await this.getAll();
     const filtered = items.filter((item) => item.syncActionId !== syncActionId);
     if (filtered.length === items.length) return false;
@@ -160,11 +176,13 @@ export const pendingSettlements = {
   },
 
   async get(id: string): Promise<PendingSettlement | null> {
+posthog.capture('fn_get_l162')
     const items = await this.getAll();
     return items.find((item) => item.id === id) ?? null;
   },
 
   async clear(): Promise<void> {
+posthog.capture('fn_clear_l167')
     await storage.set(STORAGE_KEYS.PENDING_SETTLEMENTS, []);
     console.log('[PendingItems] Cleared all pending settlements');
   },
@@ -178,6 +196,7 @@ export const pendingSettlements = {
  * Check if an ID is a pending (offline-created) item
  */
 export function isPendingId(id: string): boolean {
+posthog.capture('fn_ispendingid')
   return id.startsWith('pending_');
 }
 
@@ -185,5 +204,6 @@ export function isPendingId(id: string): boolean {
  * Generate a pending ID
  */
 export function generatePendingId(): string {
+posthog.capture('fn_generatependingid')
   return `pending_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }

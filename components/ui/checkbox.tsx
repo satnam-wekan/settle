@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Shared animated checkbox — square (borderRadius 6) per UX convention.
  * Circles are for radio buttons (single-select); squares for multi-select.
@@ -18,6 +20,7 @@ interface CheckboxProps {
 }
 
 export function Checkbox({ checked, borderColor = colors.gray[400], size = 22 }: CheckboxProps) {
+posthog.capture('fn_checkbox')
   const colorScheme = useColorScheme();
   const checkmarkColor = colorScheme === 'dark' ? colors.white : colors.black;
 

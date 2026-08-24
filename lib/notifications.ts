@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Push notification utilities (Expo Notifications + Supabase token storage).
  * @see docs/PUSH_NOTIFICATIONS_PLAN.md
@@ -20,6 +22,7 @@ Notifications.setNotificationHandler({
 });
 
 function getEasProjectId(): string | undefined {
+posthog.capture('fn_geteasprojectid')
   return (
     Constants.expoConfig?.extra?.eas?.projectId ??
     Constants.easConfig?.projectId
@@ -27,6 +30,7 @@ function getEasProjectId(): string | undefined {
 }
 
 async function ensureAndroidChannel(): Promise<void> {
+posthog.capture('fn_ensureandroidchannel')
   if (Platform.OS !== 'android') return;
 
   await Notifications.setNotificationChannelAsync('default', {
@@ -41,6 +45,7 @@ async function ensureAndroidChannel(): Promise<void> {
  * Returns null on simulator, permission denied, or on error.
  */
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
+posthog.capture('fn_registerforpushnotificationsasync')
   if (!Device.isDevice) {
     if (__DEV__) {
       console.log('[Notifications] Push tokens require a physical device or dev build');
@@ -87,6 +92,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 }
 
 async function persistPushToken(token: string): Promise<boolean> {
+posthog.capture('fn_persistpushtoken')
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -117,6 +123,7 @@ export type NotificationDeepLink = {
 export function getDeepLinkFromNotification(
   data: Record<string, unknown> | undefined
 ): NotificationDeepLink | null {
+posthog.capture('fn_getdeeplinkfromnotification')
   if (!data?.route || typeof data.route !== 'string') return null;
 
   const params =
