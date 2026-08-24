@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Categories Hook
  * 
@@ -20,6 +22,7 @@ interface UseCategoriesResult {
 }
 
 export function useCategories(): UseCategoriesResult {
+posthog.capture('fn_usecategories')
   const { isOnline } = useSync();
   
   const [categories, setCategories] = useState<DbCategory[]>([]);
@@ -27,6 +30,7 @@ export function useCategories(): UseCategoriesResult {
   const [error, setError] = useState<string | null>(null);
 
   const fetchCategories = useCallback(async (online: boolean) => {
+posthog.capture('fn_use_categories_l29')
     setIsLoading(true);
     setError(null);
 
@@ -78,16 +82,19 @@ export function useCategories(): UseCategoriesResult {
   }, []);
 
   const getCategoryById = useCallback((id: string): DbCategory | undefined => {
+posthog.capture('fn_use_categories_l80')
     return categories.find((c) => c.id === id);
   }, [categories]);
 
   // Fetch on mount only
   useEffect(() => {
+posthog.capture('fn_use_categories_l85')
     fetchCategories(isOnline);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refresh = useCallback(() => {
+posthog.capture('fn_use_categories_l90')
     return fetchCategories(isOnline);
   }, [fetchCategories, isOnline]);
 

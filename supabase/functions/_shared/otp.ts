@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * OTP utilities for Edge Functions
  * 
@@ -22,6 +24,7 @@ export const OTP_CONFIG = {
  * Default: true (use placeholder)
  */
 function isPlaceholderMode(): boolean {
+posthog.capture('fn_isplaceholdermode')
   const envValue = Deno.env.get('OTP_USE_PLACEHOLDER');
   // Only disable placeholder if explicitly set to "false"
   return envValue?.toLowerCase() !== 'false';
@@ -31,6 +34,7 @@ function isPlaceholderMode(): boolean {
  * Generate a random 6-digit OTP
  */
 export function generateOtp(): string {
+posthog.capture('fn_generateotp')
   if (isPlaceholderMode()) {
     console.log('[OTP] Placeholder mode enabled - using 123456');
     return OTP_CONFIG.PLACEHOLDER_OTP;
@@ -47,6 +51,7 @@ export function generateOtp(): string {
  * Hash OTP for secure storage using SHA-256
  */
 export async function hashOtp(otp: string): Promise<string> {
+posthog.capture('fn_hashotp')
   const encoder = new TextEncoder();
   const data = encoder.encode(otp);
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -59,6 +64,7 @@ export async function hashOtp(otp: string): Promise<string> {
  * Verify OTP hash
  */
 export async function verifyOtpHash(otp: string, hash: string): Promise<boolean> {
+posthog.capture('fn_verifyotphash')
   const otpHash = await hashOtp(otp);
   return otpHash === hash;
 }
@@ -70,6 +76,7 @@ export async function verifyOtpHash(otp: string, hash: string): Promise<boolean>
  * In production mode: sends real SMS via MSG91 API
  */
 export async function sendSms(phone: string, otp: string): Promise<{ success: boolean; error?: string }> {
+posthog.capture('fn_sendsms')
   // Placeholder mode - just log and return success
   if (isPlaceholderMode()) {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');

@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Verify OTP Screen - Step 2
  * 
@@ -31,6 +33,7 @@ import { AUTH_EVENTS } from '@/lib/analytics-events';
 const OTP_LENGTH = 6;
 
 export default function VerifyOtpScreen() {
+posthog.capture('fn_verifyotpscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const params = useLocalSearchParams<{ phone: string; name: string; purpose: string }>();
@@ -51,6 +54,7 @@ export default function VerifyOtpScreen() {
 
   // Resend timer
   useEffect(() => {
+posthog.capture('fn_verify_otp_l53')
     if (resendTimer > 0) {
       const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
       return () => clearTimeout(timer);
@@ -59,11 +63,13 @@ export default function VerifyOtpScreen() {
 
   // Focus first input on mount and track screen view
   useEffect(() => {
+posthog.capture('fn_verify_otp_l61')
     Analytics.trackScreen('verify_otp', { purpose });
     setTimeout(() => inputRefs.current[0]?.focus(), 500);
   }, []);
 
   const handleOtpChange = useCallback((value: string, index: number) => {
+posthog.capture('fn_verify_otp_l66')
     // Only allow digits
     const digit = value.replace(/[^0-9]/g, '').slice(-1);
     
@@ -87,6 +93,7 @@ export default function VerifyOtpScreen() {
   }, [otp]);
 
   const handleKeyPress = useCallback((e: { nativeEvent: { key: string } }, index: number) => {
+posthog.capture('fn_verify_otp_l89')
     if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
       // Move focus to previous input on backspace if current is empty
       inputRefs.current[index - 1]?.focus();
@@ -97,6 +104,7 @@ export default function VerifyOtpScreen() {
   }, [otp]);
 
   const handleVerify = async (otpCode?: string) => {
+posthog.capture('fn_handleverify')
     const code = otpCode || otp.join('');
     
     if (code.length !== OTP_LENGTH) {
@@ -154,6 +162,7 @@ export default function VerifyOtpScreen() {
   };
 
   const handleResend = async () => {
+posthog.capture('fn_handleresend')
     if (resendTimer > 0 || isResending) return;
 
     setIsResending(true);
@@ -181,10 +190,12 @@ export default function VerifyOtpScreen() {
   };
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
   const formatPhone = (p: string) => {
+posthog.capture('fn_formatphone')
     // Format as +91 98765 43210
     if (p.startsWith('+')) {
       const countryCode = p.slice(0, 3);

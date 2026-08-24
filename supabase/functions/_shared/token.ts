@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Token utilities for secure password reset
  * 
@@ -15,6 +17,7 @@ export async function createResetToken(
   purpose: string,
   secret: string
 ): Promise<string> {
+posthog.capture('fn_createresettoken')
   const timestamp = Date.now();
   const payload = `${phone}:${timestamp}:${purpose}`;
   
@@ -53,6 +56,7 @@ export async function verifyResetToken(
   secret: string,
   maxAgeMs: number = 10 * 60 * 1000 // 10 minutes
 ): Promise<{ valid: boolean; phone?: string; error?: string }> {
+posthog.capture('fn_verifyresettoken')
   try {
     const [payloadBase64, signatureHex] = token.split('.');
     

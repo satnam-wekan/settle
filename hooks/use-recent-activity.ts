@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Recent Activity Hook
  * 
@@ -36,6 +38,7 @@ export interface ActivityItem {
 }
 
 async function fetchRecentActivity(userId: string): Promise<ActivityItem[]> {
+posthog.capture('fn_fetchrecentactivity')
   // Get user's groups
   const { data: memberData } = await supabase
     .from('group_members')
@@ -106,6 +109,7 @@ async function fetchRecentActivity(userId: string): Promise<ActivityItem[]> {
 
     const childByGroup = new Map<string, { id: string; amount: number; currency: string }[]>();
     childExpenses?.forEach(ce => {
+posthog.capture('fn_use_recent_activity_l108')
       const list = childByGroup.get(ce.expense_group_id) || [];
       list.push({ id: ce.id, amount: Number(ce.amount), currency: ce.currency });
       childByGroup.set(ce.expense_group_id, list);
@@ -122,6 +126,7 @@ async function fetchRecentActivity(userId: string): Promise<ActivityItem[]> {
     egSplits?.forEach(s => egSplitMap.set(s.expense_id, Number(s.amount)));
 
     expenseGroupActivities = (expenseGroupsData || []).map(eg => {
+posthog.capture('fn_use_recent_activity_l124')
       const children = childByGroup.get(eg.id) || [];
       const total = children.reduce((sum, c) => sum + c.amount, 0);
       const your_share = children.reduce((sum, c) => sum + (egSplitMap.get(c.id) || 0), 0);
@@ -181,12 +186,14 @@ interface UseRecentActivityResult {
 }
 
 export function useRecentActivity(): UseRecentActivityResult {
+posthog.capture('fn_userecentactivity')
   const { user } = useAuth();
   const { isOnline } = useSync();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['recentActivity'],
     queryFn: async () => {
+posthog.capture('fn_queryfn')
       // Return cached data when offline
       if (!isOnline) {
         return cache.getRecentActivity<ActivityItem>();
@@ -215,5 +222,6 @@ export function useRecentActivity(): UseRecentActivityResult {
     isLoading,
     error: error ? (error instanceof Error ? error.message : 'Failed to fetch activity') : null,
     refresh: async () => { await refetch(); },
+posthog.capture('fn_refresh')
   };
 }

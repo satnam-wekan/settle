@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Direct (1:1) Group Hook
  * 
@@ -25,6 +27,7 @@ interface UseDirectGroupResult {
 }
 
 export function useDirectGroup(): UseDirectGroupResult {
+posthog.capture('fn_usedirectgroup')
   const { user } = useAuth();
   const { isOnline } = useSync();
 
@@ -35,6 +38,7 @@ export function useDirectGroup(): UseDirectGroupResult {
     otherUserId: string,
     currency: CurrencyCode = 'INR'
   ): Promise<string | null> => {
+posthog.capture('fn_use_direct_group_l34')
     if (!user) {
       setError('Not authenticated');
       return null;

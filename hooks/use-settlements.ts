@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Settlements Hook
  * 
@@ -40,6 +42,7 @@ async function fetchSettlements(
   userId: string,
   options: UseSettlementsOptions
 ): Promise<Settlement[]> {
+posthog.capture('fn_fetchsettlements')
   const { groupId, friendId } = options;
 
   let query = supabase
@@ -81,6 +84,7 @@ async function fetchSettlements(
 }
 
 export function useSettlements(options: UseSettlementsOptions = {}): UseSettlementsResult {
+posthog.capture('fn_usesettlements')
   const { groupId, friendId } = options;
   const { user } = useAuth();
   const { isOnline, canEditItem, refreshPendingItems } = useSync();
@@ -90,7 +94,9 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
 
   // Load pending settlements
   useEffect(() => {
+posthog.capture('fn_use_settlements_l92')
     const loadPending = async () => {
+posthog.capture('fn_loadpending')
       let pending: PendingSettlement[];
       if (groupId) {
         pending = await pendingSettlements.getByGroup(groupId);
@@ -114,6 +120,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
 
   // Combine server settlements with pending settlements
   const settlements = useMemo((): SettlementWithStatus[] => {
+posthog.capture('fn_use_settlements_l116')
     const serverSettlements: SettlementWithStatus[] = (data ?? []).map((s) => ({
       ...s,
       isPending: false,
@@ -138,6 +145,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
 
     // Combine and sort by date (pending first, then by created_at)
     return [...pendingItems, ...serverSettlements].sort((a, b) => {
+posthog.capture('fn_use_settlements_l140')
       if (a.isPending && !b.isPending) return -1;
       if (!a.isPending && b.isPending) return 1;
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
@@ -146,6 +154,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
 
   // Helper to invalidate related queries
   const invalidateQueries = () => {
+posthog.capture('fn_invalidatequeries')
     queryClient.invalidateQueries({ queryKey: queryKeys.settlements({ groupId, friendId }) });
     if (groupId) {
       queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId) });
@@ -161,6 +170,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
   // Create settlement mutation
   const createSettlementMutation = useMutation({
     mutationFn: async (formData: SettlementFormData & { paid_by?: string }): Promise<string> => {
+posthog.capture('fn_mutationfn')
       if (!user) throw new Error('No user');
 
       const amount = parseFloat(formData.amount);
@@ -199,6 +209,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror')
       setMutationError(err instanceof Error ? err.message : 'Failed to create settlement');
     },
   });
@@ -214,6 +225,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
       amount: number;
       notes?: string | null;
     }) => {
+posthog.capture('fn_mutationfn_l208')
       if (!isOnline) {
         throw new Error('Updating settlements requires an internet connection');
       }
@@ -230,6 +242,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l232')
       setMutationError(err instanceof Error ? err.message : 'Failed to update settlement');
     },
   });
@@ -237,6 +250,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
   // Delete settlement mutation
   const deleteSettlementMutation = useMutation({
     mutationFn: async (settlementId: string) => {
+posthog.capture('fn_mutationfn_l239')
       const isPending = settlementId.startsWith('pending_');
 
       if (isPending) {
@@ -264,11 +278,13 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
     },
     onSuccess: invalidateQueries,
     onError: (err) => {
+posthog.capture('fn_onerror_l266')
       setMutationError(err instanceof Error ? err.message : 'Failed to delete settlement');
     },
   });
 
   const createSettlement = async (formData: SettlementFormData & { paid_by?: string }): Promise<string | null> => {
+posthog.capture('fn_createsettlement')
     setMutationError(null);
     try {
       return await createSettlementMutation.mutateAsync(formData);
@@ -281,6 +297,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
     settlementId: string,
     data: { amount: number; notes?: string | null }
   ): Promise<boolean> => {
+posthog.capture('fn_updatesettlement')
     setMutationError(null);
     try {
       await updateSettlementMutation.mutateAsync({
@@ -295,6 +312,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
   };
 
   const deleteSettlement = async (settlementId: string): Promise<boolean> => {
+posthog.capture('fn_deletesettlement')
     setMutationError(null);
     try {
       await deleteSettlementMutation.mutateAsync(settlementId);
@@ -305,6 +323,7 @@ export function useSettlements(options: UseSettlementsOptions = {}): UseSettleme
   };
 
   const refresh = async () => {
+posthog.capture('fn_refresh')
     await refetch();
   };
 

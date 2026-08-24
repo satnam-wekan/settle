@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Layout offsets for floating UI above native tab bars.
  *
@@ -21,6 +23,7 @@ export const TAB_BAR_LAYOUT = {
 } as const;
 
 export function useTabBarOffset() {
+posthog.capture('fn_usetabbaroffset')
   const insets = useSafeAreaInsets();
   const { NATIVE_TAB_BAR_HEIGHT, SCRUBBER_HEIGHT, SCRUBBER_GAP, LIST_CLEARANCE } =
     TAB_BAR_LAYOUT;
